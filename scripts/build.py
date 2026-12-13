@@ -5,7 +5,7 @@ Usage: python3 scripts/build.py [--tag vX.Y.Z] [--check]
   --tag    fail when the tag does not match RLC_VERSION in the source
   --check  only verify that dist/ is up to date (used in CI)
 """
-import re, subprocess, sys, pathlib
+import os, re, subprocess, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, DIST = ROOT / "src" / "river-level-card.js", ROOT / "dist" / "river-level-card.js"
@@ -41,14 +41,21 @@ for bad in ["/media/", "/config/", "/local/"]:
     if bad in code:
         fail.append(f"local path found: {bad}")
 
-# no personal data of the author's own installation anywhere in the repository
-PERSONAL = ["redacted", "redacted", "example", "redacted", "redacted", "redacted", "redacted", "redacted", "192.168."]
-for f in ROOT.rglob("*"):
-    if f.is_file() and ".git" not in f.parts and f.suffix in {".js", ".md", ".json", ".yml", ".yaml", ".py", ".html"} and f.name != "build.py":
-        low = f.read_text(encoding="utf-8", errors="ignore").lower()
-        for w in PERSONAL:
-            if w in low:
-                fail.append(f"personal term '{w}' in {f.relative_to(ROOT)}")
+# Optional privacy guard: terms that must never appear in the repository (for example the maintainer's own town or
+# domain). The terms are NOT stored in the repository. They come from the environment variable PRIVACY_TERMS
+# (comma-separated) or from the git-ignored file privacy-terms.local.txt (one term per line). Without either, the
+# check is skipped.
+terms_file = ROOT / "privacy-terms.local.txt"
+terms = [t.strip().lower() for t in os.environ.get("PRIVACY_TERMS", "").split(",") if t.strip()]
+if terms_file.exists():
+    terms += [t.strip().lower() for t in terms_file.read_text(encoding="utf-8").splitlines() if t.strip() and not t.startswith("#")]
+if terms:
+    for f in ROOT.rglob("*"):
+        if f.is_file() and ".git" not in f.parts and "node_modules" not in f.parts and f != terms_file:
+            low = f.read_text(encoding="utf-8", errors="ignore").lower()
+            for i, w in enumerate(terms, 1):
+                if w in low:
+                    fail.append(f"private term #{i} found in {f.relative_to(ROOT)}")
 
 if fail:
     sys.exit("build failed:\n  " + "\n  ".join(fail))

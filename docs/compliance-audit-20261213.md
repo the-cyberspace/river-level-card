@@ -18,7 +18,11 @@ Version: 0.1.0. Sources read on 13 December 2026.
   desktop/mobile) and while adding/editing in the editor, the card made no outside request at all. (HA's own card
   picker loads preview images from demo.home-assistant.io; that is HA core, not this card.)
 - `scripts/build.py` fails on `fetch(`, `XMLHttpRequest`, `WebSocket`, `import(`, `sendBeacon` or any URL other
-  than the own repo, on private IPs and local paths, and on personal terms anywhere in the repo.
+  than the own repo, and on private IPs and local paths. An optional privacy guard checks the whole repository for
+  terms that are supplied outside it (environment variable `PRIVACY_TERMS` or the git-ignored file
+  `privacy-terms.local.txt`), so no personal terms are stored in the repository itself.
+- The git history was rewritten once (13 December 2026) to remove an earlier version of that guard, which listed the
+  terms in the repository. All tags were recreated on the rewritten history.
 - History: one `history/history_during_period` WS call per card (on load or when the entity/hours change); after
   that, new states are added locally. No polling.
 - No data from the author's own installation in code, README or images.
