@@ -3,7 +3,7 @@
 A Home Assistant dashboard card for **water levels**: rivers, lakes, canals or the tide. It draws your existing
 water level sensor as a chart with:
 
-- **Phases.** Your own thresholds (for example "floodplains", "high water") as coloured bands, the current phase and how
+- **Phases.** Your own thresholds (for example "floodplains", "high water") as colored bands, the current phase and how
   far the water is below the next phase.
 - **Forecast.** The forecast series of your integration as a dashed line, plus the **forecast peak** with its time and phase.
 - **Trend.** Rising, falling or steady, with the change over the last hours (or over the coming hours from the forecast).
@@ -16,7 +16,7 @@ water level sensor as a chart with:
 
 - See at a glance whether the river near you is rising or falling, and by how much in the last hours.
 - Know in advance when the water will reach the floodplains or another phase you defined, from the forecast peak.
-- Show the Rijkswaterstaat forecast for any public measuring station next to the measured level, in English or Dutch.
+- Show the Rijkswaterstaat forecast for any public measuring station next to the measured level, in English, Dutch, French or German.
 
 Minimal example with the [Rijkswaterstaat Waterinfo](https://github.com/physje/waterinfo) integration and the public
 station "Nijmegen, Waal" (copy, then change the entity IDs to your own station):
@@ -42,7 +42,7 @@ thresholds:
 *Real Rijkswaterstaat data for the public station Nijmegen, Waal in a test installation (13 December 2026), Dutch
 and dark theme. The threshold values are examples, not official levels.*
 
-![Card with three phases as coloured bands, the measured line, the forecast and the forecast peak](docs/images/phases-forecast-demo.png)
+![Card with three phases as colored bands, the measured line, the forecast and the forecast peak](docs/images/phases-forecast-demo.png)
 
 *Phases, trend and forecast peak, with generated demo data.*
 
@@ -100,7 +100,7 @@ The threshold values above are only an example. Use the official values for your
 |---|---|---|
 | `entity` | – (required) | Water level sensor with a unit of `mm`, `cm` or `m`. |
 | `name` | friendly name | Card title. |
-| `thresholds` | none | List of phases: `value` (level where the phase starts, in the display unit), `label`, optional `color` (Home Assistant colour name such as `red`, or a CSS colour). |
+| `thresholds` | none | List of phases: `value` (level where the phase starts, in the display unit), `label`, optional `color` (Home Assistant color name such as `red`, or a CSS color). |
 | `forecast_entity` | `entity` | Sensor whose attributes contain the forecast. |
 | `forecast_attribute` | automatic | Attribute with the forecast. Automatic looks for `Forecast`, `forecast`, `forecasts`, `prediction(s)`, `verwachting(en)`. |
 | `history_attribute` | – | Attribute with the measured series. Without it, the measured line comes from the Home Assistant history. |
@@ -112,7 +112,7 @@ The threshold values above are only an example. Use the official values for your
 | `decimals` | per unit | Decimals of the values (m: 2, cm/mm: 0). |
 | `graph_height` | `180` | Chart height in pixels. |
 | `show_graph` | `true` | Hide the chart and only show the values. |
-| `language` | Home Assistant language | `en` or `nl`. |
+| `language` | Home Assistant language | `en`, `nl`, `fr` or `de`. Other languages fall back to English. |
 
 ### Accepted forecast formats
 
@@ -139,6 +139,25 @@ The forecast uses the unit of the forecast sensor (or of `entity` when it has no
 Everything is computed in the browser. The card follows the Home Assistant theme (light and dark), language, number
 format, time format and time zone, and works in sections and masonry views.
 
+## Languages
+
+The card and its visual editor are available in **English**, **Dutch** (Nederlands), **French** (Français) and
+**German** (Deutsch). The card follows the Home Assistant language of the user; set `language` to force one. Other
+languages fall back to English.
+
+### Contributing a translation
+
+All texts are in the `I18N` object at the top of [`src/river-level-card.js`](src/river-level-card.js).
+
+1. Copy the `en` block, give it the two-letter language code (for example `es`) and translate the texts. Keep the keys
+   and the `{placeholders}` exactly as they are.
+2. Add the language to the `language` dropdown in `getConfigForm()`.
+3. Run `python3 scripts/check_i18n.py` (missing or extra keys and changed placeholders fail the check, also in CI) and
+   `python3 scripts/build.py`, then open a pull request.
+
+Corrections to the existing translations are welcome too. Please follow the wording of the Home Assistant frontend
+in your language.
+
 ## Data and licences
 
 The card itself contains no data. The data comes from the integration you choose. For the Rijkswaterstaat
@@ -147,6 +166,14 @@ licence and terms). Code: [MIT](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PAR
 
 ## Nederlands (kort)
 
-Een kaart voor waterstanden met fasen (eigen drempels), de verwachting en de trend, bovenop je bestaande
-waterstandsensoren (bijvoorbeeld Rijkswaterstaat Waterinfo). De kaart haalt zelf niets op: alleen Home Assistant-states
-en -geschiedenis. Visuele editor en teksten in het Nederlands en Engels.
+Een dashboardkaart voor waterstanden met fasen (eigen drempels), de verwachting met de verwachte top en de trend,
+bovenop je bestaande waterstandsensoren (bijvoorbeeld Rijkswaterstaat Waterinfo). De kaart haalt zelf niets op: hij
+leest alleen Home Assistant-states en de Home Assistant-geschiedenis.
+
+- **Installeren:** via de Marketplace (zolang de kaart nog niet in de catalogus staat: voeg deze repository toe als
+  aangepaste repository van het type **Dashboard**) of handmatig, zie [Installation](#installation).
+- **Talen:** de kaart en de visuele editor zijn er in het Nederlands, Engels, Frans en Duits en volgen de taal van Home
+  Assistant; met `language` kies je zelf een taal.
+- **Vertaling bijdragen of verbeteren:** alle teksten staan in het `I18N`-object bovenin
+  `src/river-level-card.js`. Controleer je wijziging met `python3 scripts/check_i18n.py` en open een pull request,
+  zie [Contributing a translation](#contributing-a-translation).

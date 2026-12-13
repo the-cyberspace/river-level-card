@@ -10,7 +10,7 @@
  * MIT License, (c) 2026 the-cyberspace
  */
 (() => {
-  const RLC_VERSION = "0.1.0";
+  const RLC_VERSION = "0.1.1";
   const TAG = "river-level-card";
   const EDITOR_FORECAST_KEYS = ["Forecast", "forecast", "forecasts", "prediction", "predictions", "verwachting", "verwachtingen"];
   const TIME_KEYS = ["Time", "time", "datetime", "date_time", "timestamp", "t", "date", "tijd", "tijdstip", "start"];
@@ -20,7 +20,8 @@
 
   const I18N = {
     en: {
-      title: "Water level",
+      card_name: "River level card",
+      card_description: "Water level with phases, forecast and trend, from your existing water level sensors.",
       measured: "Measured",
       forecast: "Forecast",
       now: "now",
@@ -33,7 +34,7 @@
       peak_none: "No forecast",
       no_rise: "No rise expected",
       normal: "Below the first phase",
-      phase_now: "Phase now",
+      phase_now: "Current phase",
       phase_peak: "Phase at peak",
       next_phase: "{d} below {label}",
       no_entity: "Choose a water level sensor in the card editor.",
@@ -43,6 +44,12 @@
       until: "until {t}",
       last_hours: "last {h} h",
       chart_label: "Water level of {name}: measured and forecast",
+      // configuration errors
+      err_config: "Invalid configuration",
+      err_entity: "entity must be an entity ID",
+      err_thresholds: "thresholds must be a list",
+      err_threshold_value: "each threshold needs a numeric value",
+      err_unit: "unit must be auto, m, cm or mm",
       // editor
       e_entity: "Water level sensor",
       e_name: "Name",
@@ -53,35 +60,36 @@
       e_thresholds: "Phases",
       e_value: "From level (in the display unit)",
       e_label: "Name",
-      e_color: "Colour",
+      e_color: "Color",
       e_display: "Display",
       e_hours_to_show: "Hours of history",
       e_unit: "Display unit",
       e_unit_auto: "Same as the sensor",
       e_datum: "Reference level label (for example NAP)",
       e_decimals: "Decimals",
-      e_trend_hours: "Trend over (hours)",
-      e_steady_band: "Steady band (cm)",
+      e_trend_hours: "Trend period (hours)",
+      e_steady_band: "Steady margin (cm)",
       e_graph_height: "Chart height (px)",
       e_show_graph: "Show chart",
       e_language: "Language (empty = Home Assistant)",
       h_thresholds: "Each phase starts at a level. The current phase is the highest phase that has been reached.",
     },
     nl: {
-      title: "Waterstand",
+      card_name: "Waterstandkaart",
+      card_description: "Waterstand met fasen, verwachting en trend, op basis van je bestaande waterstandsensoren.",
       measured: "Gemeten",
       forecast: "Verwachting",
       now: "nu",
       rising: "Stijgend",
       falling: "Dalend",
-      steady: "Gelijk",
+      steady: "Gelijkblijvend",
       in_hours: "in {h} uur",
       forecast_based: "verwachting",
       peak: "Verwachte top",
       peak_none: "Geen verwachting",
       no_rise: "Geen stijging verwacht",
       normal: "Onder de eerste fase",
-      phase_now: "Fase nu",
+      phase_now: "Huidige fase",
       phase_peak: "Fase bij de top",
       next_phase: "{d} onder {label}",
       no_entity: "Kies een waterstandsensor in de kaarteditor.",
@@ -91,6 +99,11 @@
       until: "tot {t}",
       last_hours: "afgelopen {h} uur",
       chart_label: "Waterstand van {name}: gemeten en verwachting",
+      err_config: "Ongeldige configuratie",
+      err_entity: "entity moet een entiteit-ID zijn",
+      err_thresholds: "thresholds moet een lijst zijn",
+      err_threshold_value: "elke fase heeft een numerieke waarde (value) nodig",
+      err_unit: "unit moet auto, m, cm of mm zijn",
       e_entity: "Waterstandsensor",
       e_name: "Naam",
       e_forecast: "Verwachting",
@@ -98,7 +111,7 @@
       e_forecast_attribute: "Attribuut met de verwachting (leeg = automatisch)",
       e_history_attribute: "Attribuut met de gemeten reeks (leeg = Home Assistant-geschiedenis)",
       e_thresholds: "Fasen",
-      e_value: "Vanaf stand (in de weergave-eenheid)",
+      e_value: "Vanaf waterstand (in de weergave-eenheid)",
       e_label: "Naam",
       e_color: "Kleur",
       e_display: "Weergave",
@@ -107,18 +120,125 @@
       e_unit_auto: "Zoals de sensor",
       e_datum: "Naam van het referentievlak (bijvoorbeeld NAP)",
       e_decimals: "Decimalen",
-      e_trend_hours: "Trend over (uren)",
-      e_steady_band: "Marge voor 'gelijk' (cm)",
-      e_graph_height: "Hoogte grafiek (px)",
+      e_trend_hours: "Trendperiode (uren)",
+      e_steady_band: "Marge voor gelijkblijvend (cm)",
+      e_graph_height: "Hoogte van de grafiek (px)",
       e_show_graph: "Grafiek tonen",
       e_language: "Taal (leeg = Home Assistant)",
-      h_thresholds: "Elke fase begint bij een stand. De huidige fase is de hoogste fase die bereikt is.",
+      h_thresholds: "Elke fase begint bij een waterstand. De huidige fase is de hoogste fase die bereikt is.",
+    },
+    fr: {
+      card_name: "Carte niveau d'eau",
+      card_description: "Niveau d'eau avec seuils, prévision et tendance, à partir de vos capteurs de niveau d'eau existants.",
+      measured: "Mesuré",
+      forecast: "Prévision",
+      now: "maintenant",
+      rising: "En hausse",
+      falling: "En baisse",
+      steady: "Stable",
+      in_hours: "en {h} h",
+      forecast_based: "prévision",
+      peak: "Pic prévu",
+      peak_none: "Aucune prévision",
+      no_rise: "Aucune hausse prévue",
+      normal: "Sous le premier seuil",
+      phase_now: "Seuil actuel",
+      phase_peak: "Seuil au pic",
+      next_phase: "{d} sous {label}",
+      no_entity: "Choisissez un capteur de niveau d'eau dans l'éditeur de carte.",
+      not_found: "Entité non disponible : {e}",
+      unavailable: "Indisponible",
+      no_data: "Pas encore assez de données pour tracer un graphique",
+      until: "jusqu'à {t}",
+      last_hours: "dernières {h} h",
+      chart_label: "Niveau d'eau de {name} : mesuré et prévision",
+      err_config: "Configuration non valide",
+      err_entity: "entity doit être un ID d'entité",
+      err_thresholds: "thresholds doit être une liste",
+      err_threshold_value: "chaque seuil nécessite une valeur numérique (value)",
+      err_unit: "unit doit être auto, m, cm ou mm",
+      e_entity: "Capteur de niveau d'eau",
+      e_name: "Nom",
+      e_forecast: "Prévision",
+      e_forecast_entity: "Capteur de prévision (vide = même capteur)",
+      e_forecast_attribute: "Attribut de prévision (vide = automatique)",
+      e_history_attribute: "Attribut de la série mesurée (vide = historique de Home Assistant)",
+      e_thresholds: "Seuils",
+      e_value: "À partir du niveau (dans l'unité d'affichage)",
+      e_label: "Nom",
+      e_color: "Couleur",
+      e_display: "Affichage",
+      e_hours_to_show: "Heures d'historique",
+      e_unit: "Unité d'affichage",
+      e_unit_auto: "Identique au capteur",
+      e_datum: "Nom du niveau de référence (par exemple NGF)",
+      e_decimals: "Décimales",
+      e_trend_hours: "Période de tendance (heures)",
+      e_steady_band: "Marge de stabilité (cm)",
+      e_graph_height: "Hauteur du graphique (px)",
+      e_show_graph: "Afficher le graphique",
+      e_language: "Langue (vide = Home Assistant)",
+      h_thresholds: "Chaque seuil commence à un niveau. Le seuil actuel est le seuil le plus élevé atteint.",
+    },
+    de: {
+      card_name: "Wasserstandskarte",
+      card_description: "Wasserstand mit Stufen, Vorhersage und Trend, aus deinen vorhandenen Wasserstandssensoren.",
+      measured: "Gemessen",
+      forecast: "Vorhersage",
+      now: "jetzt",
+      rising: "Steigend",
+      falling: "Fallend",
+      steady: "Gleichbleibend",
+      in_hours: "in {h} Std.",
+      forecast_based: "Vorhersage",
+      peak: "Erwarteter Höchststand",
+      peak_none: "Keine Vorhersage",
+      no_rise: "Kein Anstieg erwartet",
+      normal: "Unter der ersten Stufe",
+      phase_now: "Aktuelle Stufe",
+      phase_peak: "Stufe beim Höchststand",
+      next_phase: "{d} unter {label}",
+      no_entity: "Wähle im Karteneditor einen Wasserstandssensor aus.",
+      not_found: "Entität nicht verfügbar: {e}",
+      unavailable: "Nicht verfügbar",
+      no_data: "Noch nicht genug Daten für ein Diagramm",
+      until: "bis {t}",
+      last_hours: "letzte {h} Std.",
+      chart_label: "Wasserstand von {name}: gemessen und Vorhersage",
+      err_config: "Ungültige Konfiguration",
+      err_entity: "entity muss eine Entitäts-ID sein",
+      err_thresholds: "thresholds muss eine Liste sein",
+      err_threshold_value: "jede Stufe braucht einen numerischen Wert (value)",
+      err_unit: "unit muss auto, m, cm oder mm sein",
+      e_entity: "Wasserstandssensor",
+      e_name: "Name",
+      e_forecast: "Vorhersage",
+      e_forecast_entity: "Vorhersagesensor (leer = derselbe Sensor)",
+      e_forecast_attribute: "Vorhersageattribut (leer = automatisch)",
+      e_history_attribute: "Attribut der Messreihe (leer = Home Assistant-Verlauf)",
+      e_thresholds: "Stufen",
+      e_value: "Ab Wasserstand (in der Anzeigeeinheit)",
+      e_label: "Name",
+      e_color: "Farbe",
+      e_display: "Anzeige",
+      e_hours_to_show: "Stunden Verlauf",
+      e_unit: "Anzeigeeinheit",
+      e_unit_auto: "Wie der Sensor",
+      e_datum: "Name des Bezugsniveaus (zum Beispiel NHN)",
+      e_decimals: "Nachkommastellen",
+      e_trend_hours: "Trendzeitraum (Stunden)",
+      e_steady_band: "Toleranz für gleichbleibend (cm)",
+      e_graph_height: "Diagrammhöhe (px)",
+      e_show_graph: "Diagramm anzeigen",
+      e_language: "Sprache (leer = Home Assistant)",
+      h_thresholds: "Jede Stufe beginnt bei einem Wasserstand. Die aktuelle Stufe ist die höchste erreichte Stufe.",
     },
   };
 
   const langOf = (hass, cfg) => {
     const l = String((cfg && cfg.language) || (hass && hass.locale && hass.locale.language) || (hass && hass.language) || "en").toLowerCase();
-    return l.startsWith("nl") ? "nl" : "en";
+    const short = l.slice(0, 2);
+    return I18N[short] ? short : "en";
   };
   const tr = (lang, key, vars) => {
     let s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
@@ -257,7 +377,7 @@
                   { name: "steady_band", selector: { number: { min: 0, max: 50, step: 0.5, mode: "box" } } },
                   { name: "decimals", selector: { number: { min: 0, max: 3, step: 1, mode: "box" } } },
                   { name: "graph_height", selector: { number: { min: 100, max: 500, step: 10, mode: "box" } } },
-                  { name: "language", selector: { select: { mode: "dropdown", options: [{ value: "en", label: "English" }, { value: "nl", label: "Nederlands" }] } } },
+                  { name: "language", selector: { select: { mode: "dropdown", options: [{ value: "en", label: "English" }, { value: "nl", label: "Nederlands" }, { value: "fr", label: "Français" }, { value: "de", label: "Deutsch" }] } } },
                 ],
               },
               { name: "show_graph", selector: { boolean: {} } },
@@ -278,13 +398,15 @@
     }
 
     setConfig(config) {
-      if (!config || typeof config !== "object") throw new Error("Invalid configuration");
-      if (config.entity !== undefined && config.entity !== "" && typeof config.entity !== "string") throw new Error("entity must be an entity ID");
-      if (config.thresholds !== undefined && config.thresholds !== null && !Array.isArray(config.thresholds)) throw new Error("thresholds must be a list");
+      const home = document.querySelector("home-assistant");
+      const err = (k) => new Error(tr(langOf(this._hass || (home && home.hass), config && typeof config === "object" ? config : null), k));
+      if (!config || typeof config !== "object") throw err("err_config");
+      if (config.entity !== undefined && config.entity !== "" && typeof config.entity !== "string") throw err("err_entity");
+      if (config.thresholds !== undefined && config.thresholds !== null && !Array.isArray(config.thresholds)) throw err("err_thresholds");
       for (const th of config.thresholds || []) {
-        if (!th || typeof th !== "object" || !Number.isFinite(Number(th.value))) throw new Error("each threshold needs a numeric value");
+        if (!th || typeof th !== "object" || !Number.isFinite(Number(th.value))) throw err("err_threshold_value");
       }
-      if (config.unit && !["auto", "m", "cm", "mm"].includes(config.unit)) throw new Error("unit must be auto, m, cm or mm");
+      if (config.unit && !["auto", "m", "cm", "mm"].includes(config.unit)) throw err("err_unit");
       this._config = {
         hours_to_show: 48, trend_hours: 3, steady_band: 2, graph_height: 180, show_graph: true, unit: "auto",
         ...config,
@@ -626,7 +748,7 @@
         dot.setAttribute("cx", x); dot.setAttribute("cy", y); dot.setAttribute("visibility", "visible");
         const lang = this._lang;
         tip.hidden = false;
-        tip.textContent = `${this._fmtTime(best[0], { weekday: "long", hour: "2-digit", minute: "2-digit" })} · ${this._fmtUnit(best[1])}${best[2] ? " (" + tr(lang, "forecast").toLowerCase() + ")" : ""}`;
+        tip.textContent = `${this._fmtTime(best[0], { weekday: "long", hour: "2-digit", minute: "2-digit" })} · ${this._fmtUnit(best[1])}${best[2] ? " (" + tr(lang, "forecast_based") + ")" : ""}`;
         tip.style.left = `${Math.min(Math.max(0, x - tip.offsetWidth / 2), r.width - tip.offsetWidth)}px`;
       };
       const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); };
@@ -687,10 +809,12 @@
   if (!customElements.get(TAG)) customElements.define(TAG, RiverLevelCard);
   window.customCards = window.customCards || [];
   if (!window.customCards.some((c) => c.type === TAG)) {
+    const home = document.querySelector("home-assistant");
+    const pickerLang = langOf(home && home.hass);
     window.customCards.push({
       type: TAG,
-      name: "River level card",
-      description: "Water level with phases, forecast and trend, from your existing water level sensors.",
+      name: tr(pickerLang, "card_name"),
+      description: tr(pickerLang, "card_description"),
       preview: true,
       documentationURL: "https://github.com/the-cyberspace/river-level-card",
     });

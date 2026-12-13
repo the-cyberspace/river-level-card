@@ -5,7 +5,7 @@ Usage: python3 scripts/build.py [--tag vX.Y.Z] [--check]
   --tag    fail when the tag does not match RLC_VERSION in the source
   --check  only verify that dist/ is up to date (used in CI)
 """
-import re, sys, pathlib
+import re, subprocess, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, DIST = ROOT / "src" / "river-level-card.js", ROOT / "dist" / "river-level-card.js"
@@ -23,6 +23,11 @@ if "--tag" in sys.argv:
 changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 if version and f"## {version} " not in changelog and f"## {version}\n" not in changelog:
     fail.append(f"CHANGELOG.md has no section for {version}")
+
+# all languages complete, with the same keys and placeholders as English
+i18n = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_i18n.py")], capture_output=True, text=True)
+if i18n.returncode:
+    fail.append((i18n.stderr or i18n.stdout).strip())
 
 # the card must not talk to other servers: only Home Assistant states and history
 for pat in [r"\bfetch\s*\(", r"XMLHttpRequest", r"new\s+WebSocket", r"\bimport\s*\(", r"sendBeacon", r"https?://(?!github\.com/the-cyberspace/river-level-card)"]:
