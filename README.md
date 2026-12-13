@@ -12,6 +12,40 @@ water level sensor as a chart with:
 
 *The screenshot uses generated demo data, not a real measuring station.*
 
+## What you can do with it / Wat kun je ermee
+
+- See at a glance whether the river near you is rising or falling, and by how much in the last hours.
+- Know in advance when the water will reach the floodplains or another phase you defined, from the forecast peak.
+- Show the Rijkswaterstaat forecast for any public measuring station next to the measured level, in English or Dutch.
+
+Minimal example with the [Rijkswaterstaat Waterinfo](https://github.com/physje/waterinfo) integration and the public
+station "Nijmegen, Waal" (copy, then change the entity IDs to your own station):
+
+```yaml
+type: custom:river-level-card
+entity: sensor.nijmegen_waal_waterhoogte
+forecast_entity: sensor.nijmegen_waal_waterhoogte_verwacht
+unit: m
+datum: NAP
+thresholds:
+  - value: 5
+    label: Low
+  - value: 7
+    label: Raised
+  - value: 9
+    label: High
+    color: red
+```
+
+![Card for the public station Nijmegen, Waal with the Rijkswaterstaat forecast as a dashed line, Dutch dark theme](docs/images/waterinfo-forecast-nl.png)
+
+*Real Rijkswaterstaat data for the public station Nijmegen, Waal in a test installation (13 December 2026), Dutch
+and dark theme. The threshold values are examples, not official levels.*
+
+![Card with three phases as coloured bands, the measured line, the forecast and the forecast peak](docs/images/phases-forecast-demo.png)
+
+*Phases, trend and forecast peak, with generated demo data.*
+
 The card has **no own data traffic**: it only reads Home Assistant states and the Home Assistant history (recorder).
 It never contacts another server. You need an integration that provides the water level, for example:
 
