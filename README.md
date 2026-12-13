@@ -8,9 +8,12 @@ water level sensor as a chart with:
 - **Forecast.** The forecast series of your integration as a dashed line, plus the **forecast peak** with its time and phase.
 - **Trend.** Rising, falling or steady, with the change over the last hours (or over the coming hours from the forecast).
 
-![River level card with demo data](docs/demo.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/phases-and-forecast-dark.png">
+  <img alt="Two river level cards with generated demo data: a river with three phases as coloured bands, the measured line, the forecast as a dashed line and the forecast peak; and a lake in its normal phase with the last 48 hours" src="docs/images/phases-and-forecast-light.png">
+</picture>
 
-*The screenshot uses generated demo data, not a real measuring station.*
+*The image uses generated demo data, not a real measuring station.*
 
 ## What you can do with it
 
@@ -36,15 +39,6 @@ thresholds:
     label: High
     color: red
 ```
-
-![Card for the public station Nijmegen, Waal with the Rijkswaterstaat forecast as a dashed line, Dutch dark theme](docs/images/waterinfo-forecast-nl.png)
-
-*Real Rijkswaterstaat data for the public station Nijmegen, Waal in a test installation (13 December 2026), Dutch
-and dark theme. The threshold values are examples, not official levels.*
-
-![Card with three phases as colored bands, the measured line, the forecast and the forecast peak](docs/images/phases-forecast-demo.png)
-
-*Phases, trend and forecast peak, with generated demo data.*
 
 The card has **no own data traffic**: it only reads Home Assistant states and the Home Assistant history (recorder).
 It never contacts another server. You need an integration that provides the water level, for example:

@@ -9,5 +9,5 @@ At runtime the card only uses:
   that provides them. For example, the Rijkswaterstaat integrations state "Rijkswaterstaat Waterinfo" or
   "Data: Rijkswaterstaat (CC0)" as attribution on their sensors.
 
-The demo image `docs/demo.png` shows generated demo data. `docs/editor.png` shows the card editor with a public
-Rijkswaterstaat measuring location in a test installation.
+The README images in `docs/images/` show generated demo data (`docs/screenshots/demo_states.py`), not a real
+measuring station.
