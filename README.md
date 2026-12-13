@@ -12,7 +12,7 @@ water level sensor as a chart with:
 
 *The screenshot uses generated demo data, not a real measuring station.*
 
-## What you can do with it / Wat kun je ermee
+## What you can do with it
 
 - See at a glance whether the river near you is rising or falling, and by how much in the last hours.
 - Know in advance when the water will reach the floodplains or another phase you defined, from the forecast peak.

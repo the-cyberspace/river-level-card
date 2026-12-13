@@ -1,74 +1,74 @@
-# Compliance-audit river-level-card — 13-12-2026
+# Compliance audit river-level-card — 13 December 2026
 
-Status: **repo privé**. Openbaar maken pas na "ja" van de eigenaar (eigen regel: eerst alles verifiëren).
-Versie: 0.1.0. Bronnen gelezen op 13-12-2026.
+Status: **private repo**. Make it public only after a "yes" from the owner (own rule: verify everything first).
+Version: 0.1.0. Sources read on 13 December 2026.
 
-## 1. Licenties en data
+## 1. Licences and data
 
-| Punt | Uitkomst | Bron / bewijs |
+| Item | Outcome | Source / evidence |
 |---|---|---|
-| Code-licentie | MIT, door OSI goedgekeurd, geen beperking op commercieel gebruik | `LICENSE` |
-| Code van derden | Geen (eigen SVG-grafiek, geen bibliotheken, fonts of afbeeldingen) | `THIRD_PARTY_NOTICES.md` |
-| Data | De kaart bevat zelf geen data en haalt niets op. Licentie en voorwaarden horen bij de integratie die de sensor levert (RWS-integraties tonen zelf hun attributie) | README "Data and licences" |
-| Demo-afbeelding | Gegenereerde demodata; editor-screenshot toont een openbaar RWS-meetpunt in een test-HA | `docs/demo.png`, `docs/editor.png` |
+| Code licence | MIT, OSI approved, no restriction on commercial use | `LICENSE` |
+| Third-party code | None (own SVG chart, no libraries, fonts or images) | `THIRD_PARTY_NOTICES.md` |
+| Data | The card contains no data itself and fetches nothing. Licence and terms belong to the integration that provides the sensor (RWS integrations show their own attribution) | README "Data and licences" |
+| Demo image | Generated demo data; the editor screenshot shows a public RWS measuring point in a test HA | `docs/demo.png`, `docs/editor.png` |
 
-## 2. Dataverbruik en privacy
+## 2. Data usage and privacy
 
-- **0 externe requests**, gemeten met Playwright in een schone HA 2026.12.2: bij weergave (en/nl, licht/donker,
-  desktop/mobiel) en tijdens het toevoegen/bewerken via de editor geen enkel request van de kaart naar buiten. (De
-  kaartkiezer van HA zelf laadt voorbeeldplaatjes van demo.home-assistant.io; dat is HA-core, niet deze kaart.)
-- `scripts/build.py` faalt bij `fetch(`, `XMLHttpRequest`, `WebSocket`, `import(`, `sendBeacon` of een URL anders
-  dan de eigen repo, bij privé-IP's en lokale paden, en bij persoonlijke termen in het hele repo.
-- Geschiedenis: één `history/history_during_period`-WS-aanroep per kaart (bij laden of wijzigen van entity/uren),
-  daarna worden nieuwe states lokaal toegevoegd. Geen polling.
-- Geen gegevens van de eigen installatie van de auteur in code, README of afbeeldingen.
+- **0 external requests**, measured with Playwright in a clean HA 2026.12.2: while rendering (en/nl, light/dark,
+  desktop/mobile) and while adding/editing in the editor, the card made no outside request at all. (HA's own card
+  picker loads preview images from demo.home-assistant.io; that is HA core, not this card.)
+- `scripts/build.py` fails on `fetch(`, `XMLHttpRequest`, `WebSocket`, `import(`, `sendBeacon` or any URL other
+  than the own repo, on private IPs and local paths, and on personal terms anywhere in the repo.
+- History: one `history/history_during_period` WS call per card (on load or when the entity/hours change); after
+  that, new states are added locally. No polling.
+- No data from the author's own installation in code, README or images.
 
-## 3. HA-richtlijnen voor custom cards
+## 3. HA guidelines for custom cards
 
-Bron: https://developers.home-assistant.io/docs/frontend/custom-ui/custom-card/ (13-12-2026).
+Source: https://developers.home-assistant.io/docs/frontend/custom-ui/custom-card/ (13 December 2026).
 
-| Eis | Status |
+| Requirement | Status |
 |---|---|
-| `setConfig` gooit een Error bij ongeldige config | ✅ (thresholds geen lijst, drempel zonder getal, ongeldige unit, entity geen string). Lege `entity` toont een hint in plaats van een fout, zodat de kaartkiezer en editor bruikbaar blijven |
-| `hass`-setter: alleen bijwerken wat veranderde | ✅ alleen bij wijziging van de eigen entities, locale of thema |
+| `setConfig` throws an Error on invalid config | ✅ (thresholds not a list, threshold without a number, invalid unit, entity not a string). An empty `entity` shows a hint instead of an error, so the card picker and editor stay usable |
+| `hass` setter: only update what changed | ✅ only when its own entities, locale or theme change |
 | `getCardSize` | ✅ |
 | `getGridOptions` (sections view) | ✅ columns 12, min 6, rows auto |
-| `getStubConfig` | ✅ zoekt zelf een waterstandsensor (eenheid mm/cm/m én naam met water/level/waterstand/…), voorkeur voor de gemeten sensor; anders lege entity met hint |
-| `window.customCards` met `preview: true` en `documentationURL` | ✅ |
-| Visuele editor (`getConfigForm`) | ✅ incl. lijst met fasen via object-selector (`multiple`, `fields`), getest: toevoegen van een fase via de dialoog werkt |
-| `ha-card` + themavariabelen | ✅ licht en donker getest |
-| i18n | ✅ en/nl via `hass.locale`, getal-, tijdformaat en tijdzone uit HA (`number_format`, `time_format`, `time_zone`) |
-| Toegankelijkheid | SVG met `role="img"` en `aria-label` |
+| `getStubConfig` | ✅ finds a water level sensor itself (unit mm/cm/m and a name with water/level/waterstand/…), preferring the measured sensor; otherwise an empty entity with a hint |
+| `window.customCards` with `preview: true` and `documentationURL` | ✅ |
+| Visual editor (`getConfigForm`) | ✅ including a list of stages via the object selector (`multiple`, `fields`), tested: adding a stage via the dialog works |
+| `ha-card` + theme variables | ✅ light and dark tested |
+| i18n | ✅ en/nl via `hass.locale`, number format, time format and time zone from HA (`number_format`, `time_format`, `time_zone`) |
+| Accessibility | SVG with `role="img"` and `aria-label` |
 
-## 4. Marketplace-eisen
+## 4. Marketplace requirements
 
-Bronnen: https://hacs.xyz/docs/publish/start/, https://hacs.xyz/docs/publish/plugin/, https://hacs.xyz/docs/publish/include/ (13-12-2026).
+Sources: https://hacs.xyz/docs/publish/start/, https://hacs.xyz/docs/publish/plugin/, https://hacs.xyz/docs/publish/include/ (13 December 2026).
 
-| Eis | Status |
+| Requirement | Status |
 |---|---|
-| `hacs.json` met `name`, `filename`, `homeassistant` | ✅ (`homeassistant: 2026.12.0`, de geteste versie) |
-| JS-bestand heet naar de repo (`river-level-card.js`) in `dist/` | ✅ |
-| Validatie-action `hacs/action` (category plugin) | ✅ in `validate.yml`; draait pas als de repo publiek is (de action weigert privé-repo's) |
-| Echte GitHub-release met het JS-bestand | ✅ `release.yml` bij tag `v*.*.*` (privé-release v0.1.0) |
-| Beschrijving, topics, issues aan, afbeelding in README | ✅ beschrijving/topics bij aanmaken; afbeelding `docs/demo.png` |
-| Naamconflict in de catalogus | Geen: geen `river-level-card` in `hacs/default` plugin (gecontroleerd 13-12-2026) |
-| **Nog open** | Validatie-action groen draaien (kan pas na openbaar maken), daarna nieuwe release en installatie via de echte Marketplace |
+| `hacs.json` with `name`, `filename`, `homeassistant` | ✅ (`homeassistant: 2026.12.0`, the tested version) |
+| JS file named after the repo (`river-level-card.js`) in `dist/` | ✅ |
+| Validation action `hacs/action` (category plugin) | ✅ in `validate.yml`; only runs once the repo is public (the action refuses private repos) |
+| Real GitHub release with the JS file | ✅ `release.yml` on tag `v*.*.*` (private release v0.1.0) |
+| Description, topics, issues enabled, image in README | ✅ description/topics at creation; image `docs/demo.png` |
+| Name conflict in the catalogue | None: no `river-level-card` in the `hacs/default` plugin list (checked 13 December 2026) |
+| **Still open** | Get the validation action green (only possible after going public), then a new release and installation via the real Marketplace |
 
-## 5. Test in een schone HA (sandbox LXC 107)
+## 5. Test in a clean HA (sandbox LXC 107)
 
-- HA 2026.12.2 (Python 3.14.10), schone config, container `water-ha`, poort 8141.
-- Integraties: **physje/waterinfo 3.2.0** (Arnhem Nederrijn, Nijmegen Waal; Nijmegen heeft een verwachtingssensor met
-  `Forecast: [{Time, Value}]`, 144 punten per 10 min, eenheid cm) en **DCSBL rws_watertemperature 2026.9.1**
-  (Grave boven, `water_level` in cm, zonder verwachting). Beide formaten werken in de kaart.
-- Bijvangst: `scipy==1.16.3` installeert en laadt zonder fout onder Python 3.14.10; de eerder vermoede
-  scipy-fout bij waterinfo is in deze opstelling **niet** reproduceerbaar (dus geen issue melden).
-  waterinfo logt wel `ERROR ... No forecast for GET_WATHTEVERWACHT at Nijmegen, Waal` (getijsensoren op een rivierlocatie);
-  niet onderzocht, niet gemeld.
-- Kaartkiezer (en/nl): kaart gevonden, stub kiest een echte waterstandsensor, editor + fase toevoegen werkt, opslaan werkt.
-- Weergave en/nl × licht/donker × desktop/mobiel: **0 console-errors/warnings, 0 externe requests**, tooltip werkt.
+- HA 2026.12.2 (Python 3.14.10), clean config, container `water-ha`, port 8141.
+- Integrations: **physje/waterinfo 3.2.0** (Arnhem Nederrijn, Nijmegen Waal; Nijmegen has a forecast sensor with
+  `Forecast: [{Time, Value}]`, 144 points every 10 min, unit cm) and **DCSBL rws_watertemperature 2026.9.1**
+  (Grave boven, `water_level` in cm, without a forecast). Both formats work in the card.
+- Side finding: `scipy==1.16.3` installs and loads without errors under Python 3.14.10; the scipy error previously
+  suspected in waterinfo is **not** reproducible in this setup (so no issue to file).
+  waterinfo does log `ERROR ... No forecast for GET_WATHTEVERWACHT at Nijmegen, Waal` (tide sensors at a river
+  location); not investigated, not reported.
+- Card picker (en/nl): card found, the stub picks a real water level sensor, editor + adding a stage works, saving works.
+- Rendering en/nl × light/dark × desktop/mobile: **0 console errors/warnings, 0 external requests**, tooltip works.
 
-## 6. Conclusie
+## 6. Conclusion
 
-Licenties, data en privacy: in orde. HA-richtlijnen: in orde. Marketplace: alles klaar behalve wat pas kan na
-openbaar maken (validatie-action, release na groene run, echte Marketplace-installatie). Openbaar maken alleen na
-akkoord van de eigenaar.
+Licences, data and privacy: in order. HA guidelines: in order. Marketplace: everything ready except what can only be
+done after going public (validation action, release after a green run, real Marketplace installation). Make it
+public only after the owner agrees.
