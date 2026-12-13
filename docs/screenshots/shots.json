@@ -1,5 +1,10 @@
 {
-  "resources": [{"url": "/local/river-level-card.js", "type": "module"}],
+  "resources": [
+    {
+      "url": "/local/river-level-card.js",
+      "type": "module"
+    }
+  ],
   "states_from": "docs/screenshots/demo_states.py",
   "shots": [
     {
@@ -8,12 +13,85 @@
       "wait": 6,
       "columns": 2,
       "cards": [
-        {"type": "custom:river-level-card", "entity": "sensor.demo_river_water_level", "forecast_entity": "sensor.demo_river_water_level_forecast",
-         "history_attribute": "history", "name": "Demo river", "unit": "m", "datum": "NAP",
-         "thresholds": [{"value": 12, "label": "Floodplains"}, {"value": 13, "label": "Side channels"}, {"value": 14, "label": "High water", "color": "red"}]},
-        {"type": "custom:river-level-card", "entity": "sensor.demo_lake_water_level", "history_attribute": "history", "name": "Demo lake",
-         "unit": "m", "datum": "NAP", "thresholds": [{"value": -0.4, "label": "Low"}, {"value": -0.3, "label": "Normal"}, {"value": 0.0, "label": "High", "color": "red"}]}
+        {
+          "type": "custom:river-level-card",
+          "entity": "sensor.demo_river_water_level",
+          "forecast_entity": "sensor.demo_river_water_level_forecast",
+          "history_attribute": "history",
+          "name": "Demo river",
+          "unit": "m",
+          "datum": "NAP",
+          "thresholds": [
+            {
+              "value": 12,
+              "label": "Floodplains"
+            },
+            {
+              "value": 13,
+              "label": "Side channels"
+            },
+            {
+              "value": 14,
+              "label": "High water",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "type": "custom:river-level-card",
+          "entity": "sensor.demo_lake_water_level",
+          "history_attribute": "history",
+          "name": "Demo lake",
+          "unit": "m",
+          "datum": "NAP",
+          "thresholds": [
+            {
+              "value": -0.4,
+              "label": "Low"
+            },
+            {
+              "value": -0.3,
+              "label": "Normal"
+            },
+            {
+              "value": 0.0,
+              "label": "High",
+              "color": "red"
+            }
+          ]
+        }
       ]
+    },
+    {
+      "name": "card-editor",
+      "kind": "editor",
+      "alt": "The visual card editor in Home Assistant: water level sensor, forecast sensor, unit and the phase thresholds of the River level card, with a live preview",
+      "wait": 8,
+      "height": 1100,
+      "card": {
+        "type": "custom:river-level-card",
+        "entity": "sensor.demo_river_water_level",
+        "forecast_entity": "sensor.demo_river_water_level_forecast",
+        "history_attribute": "history",
+        "name": "Demo river",
+        "unit": "m",
+        "datum": "NAP",
+        "thresholds": [
+          {
+            "value": 12,
+            "label": "Floodplains"
+          },
+          {
+            "value": 13,
+            "label": "Side channels"
+          },
+          {
+            "value": 14,
+            "label": "High water",
+            "color": "red"
+          }
+        ]
+      }
     }
   ]
 }

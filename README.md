@@ -51,6 +51,17 @@ It never contacts another server. You need an integration that provides the wate
 
 Both integrations above were tested with this card on Home Assistant 2026.12.2.
 
+## How it looks in Home Assistant
+
+Screenshot from a clean Home Assistant 2026.12 test instance, with generated demo data.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-editor-dark.png">
+  <img alt="The visual card editor in Home Assistant: water level sensor, forecast sensor, unit and the phase thresholds of the River level card, with a live preview" src="docs/images/card-editor-light.png" width="720">
+</picture>
+
+*The visual card editor with a live preview.*
+
 ## Installation
 
 ### Home Assistant Marketplace
