@@ -1,5 +1,10 @@
 # River level card
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-dark.png">
+  <img src="docs/images/icon-light.png" alt="River level card icon: a gauge staff with two waves" width="96">
+</picture>
+
 A Home Assistant dashboard card for **water levels**: rivers, lakes, canals or the tide. It draws your existing
 water level sensor as a chart with:
 
@@ -63,6 +68,8 @@ Screenshot from a clean Home Assistant 2026.12 test instance, with generated dem
 *The visual card editor with a live preview.*
 
 ## Installation
+
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=the-cyberspace&repository=river-level-card&category=plugin)
 
 ### Home Assistant Marketplace
 

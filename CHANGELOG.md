@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2 (2026-12-13)
+
+- New icon in a light and a dark variant (`docs/images/icon-light.png`, `icon-dark.png`), part of one calm icon
+  family for all projects of the-cyberspace. SVG sources in `assets/`, rendered with `scripts/render_icons.py`.
+- README: the icon at the top (light or dark, following the colour scheme of the reader) and a My Home Assistant
+  badge to open the repository in the Marketplace.
+- No changes to the card itself.
+
 ## 0.1.1 (2026-12-13)
 
 - French and German translations for the card, the visual editor, the card picker and the configuration errors; the
