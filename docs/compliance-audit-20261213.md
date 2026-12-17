@@ -1,6 +1,7 @@
 # Compliance audit river-level-card — 13 December 2026
 
-Status: **private repo**. Make it public only after a "yes" from the owner (own rule: verify everything first).
+Status: **public** since 17 December 2026, after a repeated check of licences, data use and privacy over the full git
+history (17 December 2026: no personal data, domains, IP addresses or tokens in any commit, tag or image).
 Version: 0.1.0. Sources read on 13 December 2026.
 
 ## 1. Licences and data
@@ -10,7 +11,7 @@ Version: 0.1.0. Sources read on 13 December 2026.
 | Code licence | MIT, OSI approved, no restriction on commercial use | `LICENSE` |
 | Third-party code | None (own SVG chart, no libraries, fonts or images) | `THIRD_PARTY_NOTICES.md` |
 | Data | The card contains no data itself and fetches nothing. Licence and terms belong to the integration that provides the sensor (RWS integrations show their own attribution) | README "Data and licences" |
-| Demo image | Generated demo data; the editor screenshot shows a public RWS measuring point in a test HA | `docs/demo.png`, `docs/editor.png` |
+| README images | Generated demo data (`docs/screenshots/demo_states.py`), no real measuring station; screenshots from a clean test HA | `docs/images/` |
 
 ## 2. Data usage and privacy
 
@@ -52,11 +53,11 @@ Sources: https://hacs.xyz/docs/publish/start/, https://hacs.xyz/docs/publish/plu
 |---|---|
 | `hacs.json` with `name`, `filename`, `homeassistant` | ✅ (`homeassistant: 2026.12.0`, the tested version) |
 | JS file named after the repo (`river-level-card.js`) in `dist/` | ✅ |
-| Validation action `hacs/action` (category plugin) | ✅ in `validate.yml`; only runs once the repo is public (the action refuses private repos) |
-| Real GitHub release with the JS file | ✅ `release.yml` on tag `v*.*.*` (private release v0.1.0) |
-| Description, topics, issues enabled, image in README | ✅ description/topics at creation; image `docs/demo.png` |
+| Validation action `hacs/action` (category plugin) | ✅ in `validate.yml` (runs on every push now that the repository is public) |
+| Real GitHub release with the JS file | ✅ `release.yml` on tag `v*.*.*` (releases v0.1.0 to v0.2.0) |
+| Description, topics, issues enabled, image in README | ✅ description/topics at creation; images in `docs/images/` |
 | Name conflict in the catalogue | None: no `river-level-card` in the `hacs/default` plugin list (checked 13 December 2026) |
-| **Still open** | Get the validation action green (only possible after going public), then a new release and installation via the real Marketplace |
+| After publishing | Validation action on the public repository and installation as a Marketplace custom repository (type Dashboard) |
 
 ## 5. Test in a clean HA (sandbox LXC 107)
 
@@ -73,6 +74,6 @@ Sources: https://hacs.xyz/docs/publish/start/, https://hacs.xyz/docs/publish/plu
 
 ## 6. Conclusion
 
-Licences, data and privacy: in order. HA guidelines: in order. Marketplace: everything ready except what can only be
-done after going public (validation action, release after a green run, real Marketplace installation). Make it
-public only after the owner agrees.
+Licences, data and privacy: in order. HA guidelines: in order. Marketplace: ready; the validation action and the
+installation as a custom repository are checked on the public repository. Published on 17 December 2026 with the
+owner's agreement.
