@@ -111,7 +111,8 @@ The threshold values above are only an example. Use the official values for your
 | Option | Default | Description |
 |---|---|---|
 | `entity` | – (required) | Water level sensor with a unit of `mm`, `cm` or `m`. |
-| `name` | friendly name | Card title. |
+| `name` | friendly name | Card title. Use `""` to hide the header row. |
+| `icon` | `mdi:waves` | Icon in the header. |
 | `thresholds` | none | List of phases: `value` (level where the phase starts, in the display unit), `label`, optional `color` (Home Assistant color name such as `red`, or a CSS color). |
 | `forecast_entity` | `entity` | Sensor whose attributes contain the forecast. |
 | `forecast_attribute` | automatic | Attribute with the forecast. Automatic looks for `Forecast`, `forecast`, `forecasts`, `prediction(s)`, `verwachting(en)`. |
@@ -150,6 +151,20 @@ The forecast uses the unit of the forecast sensor (or of `entity` when it has no
 
 Everything is computed in the browser. The card follows the Home Assistant theme (light and dark), language, number
 format, time format and time zone, and works in sections and masonry views.
+
+## Look and theming
+
+The card follows the shared [card style](STYLE.md) of the cards of the-cyberspace: a standard Home Assistant card
+with only theme variables, so it works in every theme, light and dark. It has a header row with an icon, the same
+spacing and the same loading, error and empty states as the other cards, and one muted accent colour
+(`#3C6A8A` in light mode, `#93B8D2` in dark mode). Change the accent in your theme:
+
+```yaml
+my-theme:
+  river-level-accent-color: "#2E7D32"
+```
+
+The phase colours are your own (`color` per phase) and are not changed by the accent.
 
 ## Languages
 

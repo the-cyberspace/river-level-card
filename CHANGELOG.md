@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 (2026-12-17)
+
+- New look, shared with the other cards of the-cyberspace (see `STYLE.md`): a header row with an icon (option
+  `icon`), title and subtitle; the same spacing (16 px padding, 12 px between blocks); and the same loading, error
+  and empty states (an icon and a short text below the header, a spinner while loading).
+- One muted accent colour from the icon family (`#3C6A8A` light, `#93B8D2` dark), following the light or dark mode
+  of Home Assistant. Override it with `--river-level-accent-color`. Everything else uses Home Assistant theme variables
+  (spacing, radius, font sizes).
+- Charts and legends in the shared style: 2 px lines, bands in the accent, the legend below the chart, buttons as
+  outlined pills with the accent for the selected one.
+- New test `tests/style.test.mjs` checks the shared style (CSS block, accent, header, states, card API).
+- The header shows when the level was measured; the chart shows "Loading history…" while the history loads.
+
 ## 0.1.2 (2026-12-13)
 
 - New icon in a light and a dark variant (`docs/images/icon-light.png`, `icon-dark.png`), part of one calm icon

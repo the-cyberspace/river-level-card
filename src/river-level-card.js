@@ -10,7 +10,7 @@
  * MIT License, (c) 2026 the-cyberspace
  */
 (() => {
-  const RLC_VERSION = "0.1.2";
+  const RLC_VERSION = "0.2.0";
   const TAG = "river-level-card";
   const EDITOR_FORECAST_KEYS = ["Forecast", "forecast", "forecasts", "prediction", "predictions", "verwachting", "verwachtingen"];
   const TIME_KEYS = ["Time", "time", "datetime", "date_time", "timestamp", "t", "date", "tijd", "tijdstip", "start"];
@@ -41,6 +41,8 @@
       not_found: "Entity not available: {e}",
       unavailable: "Unavailable",
       no_data: "Not enough data to draw a chart yet",
+      loading: "Loading history…",
+      measured_at: "measured {t}",
       until: "until {t}",
       last_hours: "last {h} h",
       chart_label: "Water level of {name}: measured and forecast",
@@ -53,6 +55,7 @@
       // editor
       e_entity: "Water level sensor",
       e_name: "Name",
+      e_icon: "Icon",
       e_forecast: "Forecast",
       e_forecast_entity: "Forecast sensor (empty = same sensor)",
       e_forecast_attribute: "Forecast attribute (empty = automatic)",
@@ -96,6 +99,8 @@
       not_found: "Entiteit niet beschikbaar: {e}",
       unavailable: "Niet beschikbaar",
       no_data: "Nog te weinig gegevens voor een grafiek",
+      loading: "Geschiedenis laden…",
+      measured_at: "gemeten {t}",
       until: "tot {t}",
       last_hours: "afgelopen {h} uur",
       chart_label: "Waterstand van {name}: gemeten en verwachting",
@@ -106,6 +111,7 @@
       err_unit: "unit moet auto, m, cm of mm zijn",
       e_entity: "Waterstandsensor",
       e_name: "Naam",
+      e_icon: "Icoon",
       e_forecast: "Verwachting",
       e_forecast_entity: "Verwachtingssensor (leeg = dezelfde sensor)",
       e_forecast_attribute: "Attribuut met de verwachting (leeg = automatisch)",
@@ -149,6 +155,8 @@
       not_found: "Entité non disponible : {e}",
       unavailable: "Indisponible",
       no_data: "Pas encore assez de données pour tracer un graphique",
+      loading: "Chargement de l’historique…",
+      measured_at: "mesuré {t}",
       until: "jusqu'à {t}",
       last_hours: "dernières {h} h",
       chart_label: "Niveau d'eau de {name} : mesuré et prévision",
@@ -159,6 +167,7 @@
       err_unit: "unit doit être auto, m, cm ou mm",
       e_entity: "Capteur de niveau d'eau",
       e_name: "Nom",
+      e_icon: "Icône",
       e_forecast: "Prévision",
       e_forecast_entity: "Capteur de prévision (vide = même capteur)",
       e_forecast_attribute: "Attribut de prévision (vide = automatique)",
@@ -202,6 +211,8 @@
       not_found: "Entität nicht verfügbar: {e}",
       unavailable: "Nicht verfügbar",
       no_data: "Noch nicht genug Daten für ein Diagramm",
+      loading: "Verlauf wird geladen…",
+      measured_at: "gemessen {t}",
       until: "bis {t}",
       last_hours: "letzte {h} Std.",
       chart_label: "Wasserstand von {name}: gemessen und Vorhersage",
@@ -212,6 +223,7 @@
       err_unit: "unit muss auto, m, cm oder mm sein",
       e_entity: "Wasserstandssensor",
       e_name: "Name",
+      e_icon: "Symbol",
       e_forecast: "Vorhersage",
       e_forecast_entity: "Vorhersagesensor (leer = derselbe Sensor)",
       e_forecast_attribute: "Vorhersageattribut (leer = automatisch)",
@@ -310,6 +322,9 @@
   };
   const unitFactor = (u) => UNIT_TO_M[String(u || "").trim().toLowerCase()];
 
+  // one state line (STYLE.md section 6): kind "", "warning" or "error"; no icon = loading spinner
+  const msg = (kind, icon, text) => `<div class="tc-msg${kind ? " " + kind : ""}" role="${kind ? "alert" : "status"}">${icon ? `<ha-icon icon="${icon}"></ha-icon>` : `<ha-spinner size="small"></ha-spinner>`}<span>${esc(text)}</span></div>`;
+
   // ---------------------------------------------------------------------------------------------
   // The card
 
@@ -341,6 +356,7 @@
         schema: [
           { name: "entity", selector: { entity: { filter: { domain: "sensor" } } } },
           { name: "name", selector: { text: {} } },
+          { name: "icon", selector: { icon: {} }, context: { icon_entity: "entity" } },
           {
             name: "thresholds",
             selector: {
@@ -386,7 +402,7 @@
         ],
         computeLabel: (s) => {
           const map = {
-            entity: "e_entity", name: "e_name", thresholds: "e_thresholds", forecast_entity: "e_forecast_entity",
+            entity: "e_entity", name: "e_name", icon: "e_icon", thresholds: "e_thresholds", forecast_entity: "e_forecast_entity",
             forecast_attribute: "e_forecast_attribute", history_attribute: "e_history_attribute", unit: "e_unit", datum: "e_datum",
             hours_to_show: "e_hours_to_show", trend_hours: "e_trend_hours", steady_band: "e_steady_band", decimals: "e_decimals",
             graph_height: "e_graph_height", show_graph: "e_show_graph", language: "e_language",
@@ -606,11 +622,11 @@
       const lang = this._lang = langOf(h, c);
       const t = (k, v) => tr(lang, k, v);
       if (!h) return;
-      if (!c.entity) { this._paint(`<div class="msg"><ha-icon icon="mdi:waves"></ha-icon><span>${esc(t("no_entity"))}</span></div>`); return; }
-      const st = h.states[c.entity];
-      if (!st) { this._paint(`<div class="msg warn"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><span>${esc(t("not_found", { e: c.entity }))}</span></div>`); return; }
+      const st = c.entity ? h.states[c.entity] : undefined;
+      const name = c.name != null && c.name !== "" ? c.name : (st && st.attributes.friendly_name) || t("card_name");
+      if (!c.entity) { this._paint(this._head(name, "") + msg("", "mdi:cog-outline", t("no_entity"))); return; }
+      if (!st) { this._paint(this._head(name, "") + msg("warning", "mdi:alert-circle-outline", t("not_found", { e: c.entity }))); return; }
 
-      const name = c.name || st.attributes.friendly_name || c.entity;
       const data = this._series();
       const cur = data.current;
       const now = Date.now();
@@ -635,14 +651,13 @@
         ? `<span class="chip" style="--c:${ph.color}"><i></i>${esc(ph.label || this._fmtUnit(ph.value))}${extra || ""}</span>`
         : `<span class="chip muted"><i></i>${esc(t("normal"))}</span>`;
 
-      let head = `<div class="head">
-        <div class="title">${esc(name)}</div>
+      const at = Date.parse(st.last_updated || st.last_changed);
+      const head = this._head(name, Number.isFinite(at) ? t("measured_at", { t: this._fmtTime(at, { weekday: "long", hour: "2-digit", minute: "2-digit" }) }) : "") + `
         <div class="now">
           <span class="value">${Number.isFinite(cur) ? esc(this._fmt(cur)) : esc(t("unavailable"))}</span>
           ${Number.isFinite(cur) ? `<span class="unit">${esc(this._displayUnit())}${c.datum ? " " + esc(c.datum) : ""}</span>` : ""}
           ${dir ? `<span class="trend ${dir}" title="${esc(t(dir))}"><ha-icon icon="${icon}"></ha-icon>${esc(t(dir))} · ${esc(this._fmtDelta(trend.cm))} ${esc(t("in_hours", { h: trend.hours }))}${trend.forecast ? " (" + esc(t("forecast_based")) + ")" : ""}</span>` : ""}
-        </div>
-      </div>`;
+        </div>`;
 
       let facts = "";
       if (this._thresholds.length && Number.isFinite(cur)) {
@@ -664,7 +679,8 @@
     _chart(data, name, t) {
       const c = this._config, now = Date.now();
       const all = data.measured.concat(data.forecast);
-      if (all.length < 2) return `<div class="msg small"><ha-icon icon="mdi:chart-line"></ha-icon><span>${esc(t("no_data"))}</span></div>`;
+      if (all.length < 2 && !c.history_attribute && this._history === null) return msg("", "", t("loading"));
+      if (all.length < 2) return msg("", "mdi:information-outline", t("no_data"));
       const W = Math.max(260, (this._width || this.clientWidth || 400) - 32), H = Math.max(100, Number(c.graph_height) || 180);
       const L = 46, R = 10, T = 10, B = 24;
       // time axis: from the oldest point (at most hours_to_show back) to the end of the forecast
@@ -689,7 +705,7 @@
       const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (step / mag === 2.5 ? 1 : 0));
       let grid = "";
       for (let v = Math.ceil(y0 / step) * step; v <= y1 + 1e-9; v += step) {
-        grid += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="axis" x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${esc(new Intl.NumberFormat(numLocale(this._hass, this._lang), { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v))}</text>`;
+        grid += `<line class="tc-grid" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${esc(new Intl.NumberFormat(numLocale(this._hass, this._lang), { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v))}</text>`;
       }
       // day ticks at local midnight in the Home Assistant time zone
       let days = "";
@@ -699,8 +715,8 @@
       const perDay = ticks.length > 1 ? X(ticks[1]) - X(ticks[0]) : W;
       const wd = perDay > 95 ? "long" : "short";
       for (const tt of ticks) {
-        days += `<line class="grid" x1="${X(tt).toFixed(1)}" x2="${X(tt).toFixed(1)}" y1="${T}" y2="${H - B}"/>`;
-        if (X(tt) < W - R - 30) days += `<text class="axis" x="${(X(tt) + 4).toFixed(1)}" y="${H - 7}">${esc(this._fmtTime(tt, { weekday: wd }))}</text>`;
+        days += `<line class="tc-grid" x1="${X(tt).toFixed(1)}" x2="${X(tt).toFixed(1)}" y1="${T}" y2="${H - B}"/>`;
+        if (X(tt) < W - R - 30) days += `<text class="ax" x="${(X(tt) + 4).toFixed(1)}" y="${H - 7}">${esc(this._fmtTime(tt, { weekday: wd }))}</text>`;
       }
       // phase bands and lines
       let bands = "";
@@ -714,22 +730,22 @@
       const m = data.measured.filter((p) => p[0] >= x0);
       const f = data.forecast.filter((p) => p[0] >= x0);
       const fJoin = m.length && f.length && f[0][0] > m[m.length - 1][0] ? [m[m.length - 1], ...f] : f;
-      const nowLine = now > x0 && now < x1 ? `<line class="nowl" x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="${T}" y2="${H - B}"/><text class="axis" x="${(X(now) + 4).toFixed(1)}" y="${T + 10}">${esc(t("now"))}</text>` : "";
+      const nowLine = now > x0 && now < x1 ? `<line class="tc-mark" x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="${T}" y2="${H - B}"/><text class="ax" x="${(X(now) + 4).toFixed(1)}" y="${T + 10}">${esc(t("now"))}</text>` : "";
       this._geo = { X, Y, x0, x1, L, R, W, H, T, B, points: m.map((p) => [...p, 0]).concat(f.map((p) => [...p, 1])).sort((a, b) => a[0] - b[0]) };
       const last = f.length ? f[f.length - 1][0] : null;
-      return `<div class="chart">
+      return `<div class="tc-chart">
         <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("chart_label", { name }))}">
           ${bands}${grid}${days}${nowLine}
-          ${m.length > 1 ? `<path class="meas" d="${path(m)}"/>` : ""}
-          ${fJoin.length > 1 ? `<path class="fc" d="${path(fJoin)}"/>` : ""}
-          <line class="cross" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/><circle class="dot" r="4" visibility="hidden"/>
+          ${m.length > 1 ? `<path class="tc-line" d="${path(m)}"/>` : ""}
+          ${fJoin.length > 1 ? `<path class="tc-line forecast" d="${path(fJoin)}"/>` : ""}
+          <line class="tc-cursor cross" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/><circle class="dot" r="4" visibility="hidden"/>
           <rect class="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}"/>
         </svg>
-        <div class="tip" hidden></div>
+        <div class="tc-tip tip" hidden></div>
       </div>
-      <div class="legend">
-        <span><i class="l-meas"></i>${esc(t("measured"))} (${esc(t("last_hours", { h: c.hours_to_show }))})</span>
-        ${f.length ? `<span><i class="l-fc"></i>${esc(t("forecast"))}${last ? " " + esc(t("until", { t: this._fmtTime(last, { weekday: "long", hour: "2-digit", minute: "2-digit" }) })) : ""}</span>` : ""}
+      <div class="tc-legend">
+        <span><i class="line"></i>${esc(t("measured"))} (${esc(t("last_hours", { h: c.hours_to_show }))})</span>
+        ${f.length ? `<span><i class="line dash"></i>${esc(t("forecast"))}${last ? " " + esc(t("until", { t: this._fmtTime(last, { weekday: "long", hour: "2-digit", minute: "2-digit" }) })) : ""}</span>` : ""}
       </div>`;
     }
 
@@ -757,16 +773,54 @@
       hit.addEventListener("pointerleave", hide);
     }
 
+    _head(name, sub) {
+      const c = this._config;
+      if (c.name === "") return "";
+      return `<div class="tc-head"><ha-icon class="tc-icon" icon="${esc(c.icon || "mdi:waves")}"></ha-icon>
+        <div class="tc-titles"><div class="tc-title">${esc(name)}</div>${sub ? `<div class="tc-sub">${esc(sub)}</div>` : ""}</div></div>`;
+    }
+
     _paint(body) {
       this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>${body}</ha-card>`;
     }
   }
 
   const CSS = `
-    :host { display: block; }
-    ha-card { padding: 16px; overflow: hidden; }
-    .head { display: flex; flex-direction: column; gap: 2px; }
-    .title { font-size: var(--ha-font-size-l, 16px); font-weight: var(--ha-font-weight-medium, 500); color: var(--primary-text-color); }
+    :host { display: block; --tc-accent: var(--river-level-accent-color, light-dark(#3C6A8A, #93B8D2)); }
+    /* tc-style 1: shared card style, see STYLE.md (keep identical in every card) */
+    ha-card { box-sizing: border-box; height: 100%; overflow: hidden; padding: var(--ha-space-4, 16px); display: flex; flex-direction: column; gap: var(--ha-space-3, 12px); }
+    .tc-head { display: flex; align-items: center; gap: var(--ha-space-3, 12px); min-width: 0; flex-wrap: wrap; }
+    .tc-icon { flex: none; width: 36px; height: 36px; border-radius: var(--ha-border-radius-pill, 9999px); display: inline-flex; align-items: center; justify-content: center; color: var(--tc-accent); background: color-mix(in srgb, var(--tc-accent) 20%, transparent); --mdc-icon-size: 24px; }
+    .tc-titles { flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; }
+    .tc-title { font-size: var(--ha-font-size-l, 16px); font-weight: var(--ha-font-weight-medium, 500); line-height: var(--ha-line-height-condensed, 1.2); color: var(--primary-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tc-sub { font-size: var(--ha-font-size-s, 12px); line-height: var(--ha-line-height-condensed, 1.2); color: var(--secondary-text-color); margin-top: 2px; overflow-wrap: anywhere; }
+    .tc-aside { display: flex; align-items: center; gap: var(--ha-space-2, 8px); flex-wrap: wrap; margin-left: auto; }
+    .tc-msg { display: flex; align-items: center; gap: var(--ha-space-2, 8px); padding: var(--ha-space-2, 8px) 0; font-size: var(--ha-font-size-m, 14px); line-height: var(--ha-line-height-normal, 1.6); color: var(--secondary-text-color); }
+    .tc-msg > ha-icon { flex: none; --mdc-icon-size: 24px; color: var(--secondary-text-color); }
+    .tc-msg.warning > ha-icon { color: var(--warning-color, #ffa600); }
+    .tc-msg.error > ha-icon { color: var(--error-color, #db4437); }
+    .tc-msg > ha-spinner { flex: none; --ha-spinner-indicator-color: var(--tc-accent); }
+    .tc-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 32px; min-width: 32px; box-sizing: border-box; padding: 0 12px; border-radius: var(--ha-border-radius-pill, 9999px); border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); font: inherit; font-size: var(--ha-font-size-s, 12px); cursor: pointer; }
+    .tc-btn[aria-pressed="true"], .tc-btn[aria-selected="true"] { background: color-mix(in srgb, var(--tc-accent) 20%, transparent); border-color: color-mix(in srgb, var(--tc-accent) 60%, transparent); }
+    .tc-btn > ha-icon { --mdc-icon-size: 18px; pointer-events: none; }
+    :is(button, a, input, [tabindex]):focus-visible { outline: 2px solid var(--tc-accent); outline-offset: 2px; }
+    .tc-chart { position: relative; }
+    .tc-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .tc-chart svg text { font-family: inherit; font-size: 11px; fill: var(--secondary-text-color); }
+    .tc-grid { stroke: var(--divider-color); stroke-width: 1; }
+    .tc-mark { stroke: var(--secondary-text-color); stroke-width: 1; stroke-dasharray: 4 3; }
+    .tc-line { fill: none; stroke: var(--tc-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .tc-line.forecast { stroke-dasharray: 6 4; }
+    .tc-cursor { stroke: var(--secondary-text-color); stroke-width: 1; }
+    .tc-tip { font-size: var(--ha-font-size-s, 12px); padding: 4px 8px; border-radius: var(--ha-border-radius-md, 8px); background: var(--card-background-color, #fff); color: var(--primary-text-color); border: 1px solid var(--divider-color); white-space: nowrap; pointer-events: none; }
+    .tc-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
+    .tc-legend i { display: inline-block; width: 16px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: var(--tc-accent); }
+    .tc-legend i.line { height: 0; border-radius: 0; background: none; border-top: 2px solid var(--tc-accent); }
+    .tc-legend i.dash { border-top-style: dashed; }
+    .tc-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px var(--ha-space-2, 8px); font-size: var(--ha-font-size-xs, 10px); line-height: 1.4; color: var(--secondary-text-color); }
+    .tc-foot a, .tc-foot button { color: inherit; font: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); background: none; border: 0; padding: 0; cursor: pointer; }
+    /* tc-style 1 end */
     .now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
     .value { font-size: var(--ha-font-size-3xl, 28px); font-weight: var(--ha-font-weight-medium, 500); font-variant-numeric: tabular-nums; line-height: 1.2; color: var(--primary-text-color); }
     .unit { color: var(--secondary-text-color); }
@@ -774,36 +828,23 @@
     .trend ha-icon { --mdc-icon-size: 16px; }
     .trend.rising ha-icon { color: var(--warning-color, #ffa600); }
     .trend.falling ha-icon { color: var(--success-color, #43a047); }
-    .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 12px; }
+    .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; }
     .fact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
     .fact .k { width: 100%; font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
     .fact .v { font-weight: var(--ha-font-weight-medium, 500); font-variant-numeric: tabular-nums; }
     .fact .sub { font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
-    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: var(--ha-font-size-s, 12px);
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--ha-border-radius-pill, 9999px); font-size: var(--ha-font-size-s, 12px);
       background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--primary-text-color); }
     .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
     .chip.muted { --c: var(--disabled-color, #9e9e9e); }
-    .chart { position: relative; margin-top: 12px; }
-    svg { display: block; max-width: 100%; overflow: visible; }
-    .grid { stroke: var(--divider-color); stroke-width: 1; }
-    .axis { fill: var(--secondary-text-color); font-size: 11px; font-family: inherit; }
+    .tc-chart svg { width: auto; max-width: 100%; }
     .band { fill: var(--c); opacity: 0.1; }
     .th { stroke: var(--c); stroke-width: 1; stroke-dasharray: 3 3; }
-    .thl { fill: var(--secondary-text-color); font-size: 11px; font-family: inherit; }
-    .nowl { stroke: var(--secondary-text-color); stroke-width: 1; }
-    .meas, .fc { fill: none; stroke: var(--primary-color); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-    .fc { stroke-dasharray: 6 4; }
-    .cross { stroke: var(--secondary-text-color); stroke-width: 1; }
-    .dot { fill: var(--primary-color); stroke: var(--card-background-color, #fff); stroke-width: 2; }
+    .tc-mark { stroke-dasharray: none; }
+    .dot { fill: var(--tc-accent); stroke: var(--card-background-color, #fff); stroke-width: 2; }
     .hit { fill: transparent; cursor: crosshair; touch-action: pan-y; }
-    .tip { position: absolute; top: 0; padding: 4px 8px; border-radius: 8px; font-size: 12px; white-space: nowrap; pointer-events: none;
-      background: var(--card-background-color, #fff); color: var(--primary-text-color); border: 1px solid var(--divider-color); }
-    .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 12px; color: var(--secondary-text-color); }
-    .legend i { display: inline-block; width: 18px; border-top: 2px solid var(--primary-color); vertical-align: middle; margin-right: 6px; }
-    .legend i.l-fc { border-top-style: dashed; }
-    .msg { display: flex; align-items: center; gap: 8px; color: var(--secondary-text-color); }
-    .msg.warn ha-icon { color: var(--warning-color, #ffa600); }
-    .msg.small { margin-top: 12px; font-size: var(--ha-font-size-s, 12px); }
+    .tip { position: absolute; top: 0; }
+    .tc-legend { margin-top: calc(-1 * var(--ha-space-2, 8px)); }
   `;
 
   if (!customElements.get(TAG)) customElements.define(TAG, RiverLevelCard);
@@ -819,5 +860,5 @@
       documentationURL: "https://github.com/the-cyberspace/river-level-card",
     });
   }
-  console.info(`%c RIVER-LEVEL-CARD %c ${RLC_VERSION} `, "color:#fff;background:#0277bd;font-weight:600", "color:#0277bd;background:#fff");
+  console.info(`%c RIVER-LEVEL-CARD %c ${RLC_VERSION} `, "color:#fff;background:#3C6A8A;font-weight:600", "color:#3C6A8A;background:#fff");
 })();
