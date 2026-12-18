@@ -10,7 +10,7 @@
  * MIT License, (c) 2026 the-cyberspace
  */
 (() => {
-  const RLC_VERSION = "0.2.0";
+  const RLC_VERSION = "0.2.1";
   const TAG = "river-level-card";
   const EDITOR_FORECAST_KEYS = ["Forecast", "forecast", "forecasts", "prediction", "predictions", "verwachting", "verwachtingen"];
   const TIME_KEYS = ["Time", "time", "datetime", "date_time", "timestamp", "t", "date", "tijd", "tijdstip", "start"];

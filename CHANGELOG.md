@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 (2026-12-18)
+
+- Documentation only (the card itself only gets the new version number): the README follows the same layout as the
+  other projects of the-cyberspace (two rows of badges, one example dashboard, a short "See it in action" gallery).
+  This release makes the new README visible in the Marketplace.
+- `docs/compliance-audit-20261213.md` updated now that the repository is public.
+
 ## 0.2.0 (2026-12-17)
 
 - New look, shared with the other cards of the-cyberspace (see `STYLE.md`): a header row with an icon (option
