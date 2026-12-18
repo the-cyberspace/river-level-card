@@ -5,6 +5,33 @@
   <img src="docs/images/icon-light.png" alt="River level card icon: a gauge staff with two waves" width="96">
 </picture>
 
+[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-custom%20repository-41BDF5)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=the-cyberspace&repository=river-level-card&category=plugin)
+[![Latest release](https://img.shields.io/github/v/release/the-cyberspace/river-level-card?label=release)](https://github.com/the-cyberspace/river-level-card/releases/latest)
+[![Minimum Home Assistant version (from hacs.json)](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fthe-cyberspace%2Friver-level-card%2Fmain%2Fhacs.json&query=%24.homeassistant&label=Home%20Assistant&prefix=%E2%89%A5%20&color=41BDF5&logo=homeassistant&logoColor=white)](https://github.com/the-cyberspace/river-level-card/blob/main/hacs.json)
+[![Validate workflow status](https://img.shields.io/github/actions/workflow/status/the-cyberspace/river-level-card/validate.yml?branch=main&label=validate)](https://github.com/the-cyberspace/river-level-card/actions/workflows/validate.yml)
+[![Licence](https://img.shields.io/github/license/the-cyberspace/river-level-card?label=licence)](https://github.com/the-cyberspace/river-level-card/blob/main/LICENSE)
+
+[![GitHub stars](https://img.shields.io/github/stars/the-cyberspace/river-level-card?style=flat&label=stars)](https://github.com/the-cyberspace/river-level-card/stargazers)
+[![Downloads of all releases](https://img.shields.io/github/downloads/the-cyberspace/river-level-card/total?label=downloads)](https://github.com/the-cyberspace/river-level-card/releases)
+[![Last commit](https://img.shields.io/github/last-commit/the-cyberspace/river-level-card?label=last%20commit)](https://github.com/the-cyberspace/river-level-card/commits/main)
+[![Open issues](https://img.shields.io/github/issues/the-cyberspace/river-level-card?label=open%20issues)](https://github.com/the-cyberspace/river-level-card/issues)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/phases-and-forecast-dark.png">
+  <img alt="Two river level cards with generated demo data: a river with three phases as coloured bands, the measured line, the forecast as a dashed line and the forecast peak; and a lake in its normal phase with the last 48 hours" src="docs/images/phases-and-forecast-light.png">
+</picture>
+
+*Example dashboard: two River level cards with generated demo data, a river with three phases, the measured
+line and the forecast peak, and a lake in its normal phase. Not a real measuring station.*
+
+**See it in action.** Screenshot from a clean Home Assistant 2026.12 test instance, with generated demo data:
+the visual card editor with a live preview.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-editor-dark.png">
+  <img alt="The visual card editor in Home Assistant: water level sensor, forecast sensor, unit and the phase thresholds of the River level card, with a live preview" src="docs/images/card-editor-light.png" width="560">
+</picture>
+
 A Home Assistant dashboard card for **water levels**: rivers, lakes, canals or the tide. It draws your existing
 water level sensor as a chart with:
 
@@ -12,13 +39,6 @@ water level sensor as a chart with:
   far the water is below the next phase.
 - **Forecast.** The forecast series of your integration as a dashed line, plus the **forecast peak** with its time and phase.
 - **Trend.** Rising, falling or steady, with the change over the last hours (or over the coming hours from the forecast).
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/phases-and-forecast-dark.png">
-  <img alt="Two river level cards with generated demo data: a river with three phases as coloured bands, the measured line, the forecast as a dashed line and the forecast peak; and a lake in its normal phase with the last 48 hours" src="docs/images/phases-and-forecast-light.png">
-</picture>
-
-*The image uses generated demo data, not a real measuring station.*
 
 ## What you can do with it
 
@@ -55,17 +75,6 @@ It never contacts another server. You need an integration that provides the wate
 | Any other sensor in `mm`, `cm` or `m` | the sensor itself | any attribute with a list of time/value pairs |
 
 Both integrations above were tested with this card on Home Assistant 2026.12.2.
-
-## How it looks in Home Assistant
-
-Screenshot from a clean Home Assistant 2026.12 test instance, with generated demo data.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-editor-dark.png">
-  <img alt="The visual card editor in Home Assistant: water level sensor, forecast sensor, unit and the phase thresholds of the River level card, with a live preview" src="docs/images/card-editor-light.png" width="720">
-</picture>
-
-*The visual card editor with a live preview.*
 
 ## Installation
 
