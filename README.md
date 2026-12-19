@@ -40,6 +40,23 @@ water level sensor as a chart with:
 - **Forecast.** The forecast series of your integration as a dashed line, plus the **forecast peak** with its time and phase.
 - **Trend.** Rising, falling or steady, with the change over the last hours (or over the coming hours from the forecast).
 
+## Installation
+
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=the-cyberspace&repository=river-level-card&category=plugin)
+
+### Home Assistant Marketplace
+
+1. Open the Marketplace, search for **River level card** and install it. Until the card is listed, add
+   `https://github.com/the-cyberspace/river-level-card` as a custom repository of type **Dashboard**.
+2. Reload the browser.
+
+### Manual
+
+1. Download `river-level-card.js` from the [latest release](https://github.com/the-cyberspace/river-level-card/releases).
+2. Copy it to `<config>/www/river-level-card.js`.
+3. Add a dashboard resource (Settings → Dashboards → ⋮ → Resources): URL `/local/river-level-card.js`, type
+   **JavaScript module**.
+
 ## What you can do with it
 
 - See at a glance whether the river near you is rising or falling, and by how much in the last hours.
@@ -75,23 +92,6 @@ It never contacts another server. You need an integration that provides the wate
 | Any other sensor in `mm`, `cm` or `m` | the sensor itself | any attribute with a list of time/value pairs |
 
 Both integrations above were tested with this card on Home Assistant 2026.12.2.
-
-## Installation
-
-[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=the-cyberspace&repository=river-level-card&category=plugin)
-
-### Home Assistant Marketplace
-
-1. Open the Marketplace, search for **River level card** and install it. Until the card is listed, add
-   `https://github.com/the-cyberspace/river-level-card` as a custom repository of type **Dashboard**.
-2. Reload the browser.
-
-### Manual
-
-1. Download `river-level-card.js` from the [latest release](https://github.com/the-cyberspace/river-level-card/releases).
-2. Copy it to `<config>/www/river-level-card.js`.
-3. Add a dashboard resource (Settings → Dashboards → ⋮ → Resources): URL `/local/river-level-card.js`, type
-   **JavaScript module**.
 
 ## Configuration
 
@@ -175,6 +175,12 @@ my-theme:
 
 The phase colours are your own (`color` per phase) and are not changed by the accent.
 
+## Data sources and attribution
+
+The card itself contains no data. The data comes from the integration you choose. For the Rijkswaterstaat
+integrations: Rijkswaterstaat publishes its water data as open data (see the integration's own documentation for the
+licence and terms). Code: [MIT](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Languages
 
 The card and its visual editor are available in **English**, **Dutch** (Nederlands), **French** (Français) and
@@ -194,13 +200,8 @@ All texts are in the `I18N` object at the top of [`src/river-level-card.js`](src
 Corrections to the existing translations are welcome too. Please follow the wording of the Home Assistant frontend
 in your language.
 
-## Data and licences
 
-The card itself contains no data. The data comes from the integration you choose. For the Rijkswaterstaat
-integrations: Rijkswaterstaat publishes its water data as open data (see the integration's own documentation for the
-licence and terms). Code: [MIT](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-## Nederlands (kort)
+### Nederlands
 
 Een dashboardkaart voor waterstanden met fasen (eigen drempels), de verwachting met de verwachte top en de trend,
 bovenop je bestaande waterstandsensoren (bijvoorbeeld Rijkswaterstaat Waterinfo). De kaart haalt zelf niets op: hij
@@ -213,3 +214,7 @@ leest alleen Home Assistant-states en de Home Assistant-geschiedenis.
 - **Vertaling bijdragen of verbeteren:** alle teksten staan in het `I18N`-object bovenin
   `src/river-level-card.js`. Controleer je wijziging met `python3 scripts/check_i18n.py` en open een pull request,
   zie [Contributing a translation](#contributing-a-translation).
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
