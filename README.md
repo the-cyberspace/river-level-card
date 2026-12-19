@@ -200,7 +200,6 @@ All texts are in the `I18N` object at the top of [`src/river-level-card.js`](src
 Corrections to the existing translations are welcome too. Please follow the wording of the Home Assistant frontend
 in your language.
 
-
 ### Nederlands
 
 Een dashboardkaart voor waterstanden met fasen (eigen drempels), de verwachting met de verwachte top en de trend,
