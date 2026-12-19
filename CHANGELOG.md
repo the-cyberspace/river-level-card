@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 (2026-12-19)
+
+- Chart: the "now" label no longer overlaps a phase label or crosses a phase line. The card places it next to the
+  now line at the first free spot from the top down (right of the line first, then left of it), clear of the phase
+  labels, the phase lines and the chart line, and it never runs past the edge of the chart.
+
 ## 0.2.1 (2026-12-18)
 
 - Documentation only (the card itself only gets the new version number): the README follows the same layout as the

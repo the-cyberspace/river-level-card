@@ -10,7 +10,7 @@
  * MIT License, (c) 2026 the-cyberspace
  */
 (() => {
-  const RLC_VERSION = "0.2.1";
+  const RLC_VERSION = "0.2.2";
   const TAG = "river-level-card";
   const EDITOR_FORECAST_KEYS = ["Forecast", "forecast", "forecasts", "prediction", "predictions", "verwachting", "verwachtingen"];
   const TIME_KEYS = ["Time", "time", "datetime", "date_time", "timestamp", "t", "date", "tijd", "tijdstip", "start"];
@@ -730,7 +730,11 @@
       const m = data.measured.filter((p) => p[0] >= x0);
       const f = data.forecast.filter((p) => p[0] >= x0);
       const fJoin = m.length && f.length && f[0][0] > m[m.length - 1][0] ? [m[m.length - 1], ...f] : f;
-      const nowLine = now > x0 && now < x1 ? `<line class="tc-mark" x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="${T}" y2="${H - B}"/><text class="ax" x="${(X(now) + 4).toFixed(1)}" y="${T + 10}">${esc(t("now"))}</text>` : "";
+      let nowLine = "";
+      if (now > x0 && now < x1) {
+        const nx = X(now), pos = this._nowLabelPos(nx, t("now"), { L, R, W, H, T, B, Y, X, y0, y1, lines: [m, fJoin] });
+        nowLine = `<line class="tc-mark" x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="${T}" y2="${H - B}"/><text class="ax" x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anchor}">${esc(t("now"))}</text>`;
+      }
       this._geo = { X, Y, x0, x1, L, R, W, H, T, B, points: m.map((p) => [...p, 0]).concat(f.map((p) => [...p, 1])).sort((a, b) => a[0] - b[0]) };
       const last = f.length ? f[f.length - 1][0] : null;
       return `<div class="tc-chart">
@@ -747,6 +751,52 @@
         <span><i class="line"></i>${esc(t("measured"))} (${esc(t("last_hours", { h: c.hours_to_show }))})</span>
         ${f.length ? `<span><i class="line dash"></i>${esc(t("forecast"))}${last ? " " + esc(t("until", { t: this._fmtTime(last, { weekday: "long", hour: "2-digit", minute: "2-digit" }) })) : ""}</span>` : ""}
       </div>`;
+    }
+
+    // Position of the "now" label next to the now line: the first spot (from the top down, right of the line first,
+    // then left of it) that does not touch a phase line, a phase label or the chart line.
+    _nowLabelPos(nx, text, g) {
+      const { L, R, W, H, T, B, Y, X } = g;
+      const tw = (s) => String(s).length * 6.2 + 2; // estimated width of 11 px text
+      const wNow = tw(text);
+      const boxes = [], hlines = [];
+      for (const th of this._thresholds) {
+        if (th.value < g.y0 || th.value > g.y1) continue;
+        const y = Y(th.value);
+        hlines.push(y);
+        const w = tw((th.label ? th.label + " · " : "") + this._fmtUnit(th.value));
+        boxes.push([W - R - 4 - w, y - 13, W - R - 4, y - 1]);
+      }
+      const hit = (a, b) => a[0] < b[2] + 2 && a[2] + 2 > b[0] && a[1] < b[3] + 1 && a[3] + 1 > b[1];
+      const touchesLine = (box) => {
+        for (const r of g.lines) {
+          for (let i = 1; i < r.length; i++) {
+            let xa = X(r[i - 1][0]), xb = X(r[i][0]), ya = Y(r[i - 1][1]), yb = Y(r[i][1]);
+            if (xb < box[0] || xa > box[2] || xb === xa) continue;
+            const yAt = (x) => ya + (yb - ya) * (Math.min(Math.max(x, xa), xb) - xa) / (xb - xa);
+            const lo = Math.min(yAt(box[0]), yAt(box[2]), xa >= box[0] && xa <= box[2] ? ya : Infinity, xb >= box[0] && xb <= box[2] ? yb : Infinity);
+            const hi = Math.max(yAt(box[0]), yAt(box[2]), xa >= box[0] && xa <= box[2] ? ya : -Infinity, xb >= box[0] && xb <= box[2] ? yb : -Infinity);
+            if (lo <= box[3] + 2 && hi >= box[1] - 2) return true;
+          }
+        }
+        return false;
+      };
+      const sides = [];
+      if (nx + 4 + wNow <= W - R) sides.push({ x: nx + 4, anchor: "start", box: (y) => [nx + 4, y - 9, nx + 4 + wNow, y + 2] });
+      if (nx - 4 - wNow >= L) sides.push({ x: nx - 4, anchor: "end", box: (y) => [nx - 4 - wNow, y - 9, nx - 4, y + 2] });
+      if (!sides.length) sides.push({ x: nx + 4, anchor: "start", box: (y) => [nx + 4, y - 9, nx + 4 + wNow, y + 2] });
+      for (let y = T + 10; y <= H - B - 3; y += 4) {
+        for (const s of sides) {
+          const box = s.box(y);
+          if (boxes.some((b) => hit(box, b))) continue;
+          if (hlines.some((ly) => ly >= box[1] - 1 && ly <= box[3] + 1)) continue;
+          if (touchesLine(box)) continue;
+          return { x: s.x, y, anchor: s.anchor };
+        }
+      }
+      // no free spot: the top, on the side away from the phase labels
+      const s = sides.find((v) => v.anchor === "end") || sides[0];
+      return { x: s.x, y: T + 10, anchor: s.anchor };
     }
 
     _bindChart() {
