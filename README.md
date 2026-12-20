@@ -214,6 +214,14 @@ leest alleen Home Assistant-states en de Home Assistant-geschiedenis.
   `src/river-level-card.js`. Controleer je wijziging met `python3 scripts/check_i18n.py` en open een pull request,
   zie [Contributing a translation](#contributing-a-translation).
 
+## Contributing
+
+Bug reports, ideas, translations and pull requests are welcome. Please read the short
+[contributing guide](https://github.com/the-cyberspace/.github/blob/main/CONTRIBUTING.md) first.
+
+This project builds on other open source projects and open data. You can find them in
+[Why open source](https://the-cyberspace.github.io/open-koppelingen/en/open-source/).
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE).
