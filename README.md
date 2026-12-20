@@ -135,7 +135,7 @@ The threshold values above are only an example. Use the official values for your
 | `decimals` | per unit | Decimals of the values (m: 2, cm/mm: 0). |
 | `graph_height` | `180` | Chart height in pixels. |
 | `show_graph` | `true` | Hide the chart and only show the values. |
-| `language` | Home Assistant language | `en`, `nl`, `fr` or `de`. Other languages fall back to English. |
+| `language` | Home Assistant language | `en`, `nl`, `fr` or `de`. Also used for day names, dates and numbers in the card; the 12/24-hour clock and the number format still follow your Home Assistant profile. Other languages fall back to English. |
 
 ### Accepted forecast formats
 
@@ -185,8 +185,8 @@ licence and terms). Code: [MIT](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PAR
 ## Languages
 
 The card and its visual editor are available in **English**, **Dutch** (Nederlands), **French** (Français) and
-**German** (Deutsch). The card follows the Home Assistant language of the user; set `language` to force one. Other
-languages fall back to English.
+**German** (Deutsch). The card follows the Home Assistant language of the user; set `language` to force one (texts, day names and
+dates). Other languages fall back to English.
 
 ### Contributing a translation
 
@@ -210,7 +210,8 @@ leest alleen Home Assistant-states en de Home Assistant-geschiedenis.
 - **Installeren:** via de Marketplace (zolang de kaart nog niet in de catalogus staat: voeg deze repository toe als
   aangepaste repository van het type **Dashboard**) of handmatig, zie [Installation](#installation).
 - **Talen:** de kaart en de visuele editor zijn er in het Nederlands, Engels, Frans en Duits en volgen de taal van Home
-  Assistant; met `language` kies je zelf een taal.
+  Assistant; met `language` kies je zelf een taal (ook
+  voor dagnamen en datums).
 - **Vertaling bijdragen of verbeteren:** alle teksten staan in het `I18N`-object bovenin
   `src/river-level-card.js`. Controleer je wijziging met `python3 scripts/check_i18n.py` en open een pull request,
   zie [Contributing a translation](#contributing-a-translation).

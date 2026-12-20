@@ -10,7 +10,7 @@
  * MIT License, (c) 2026 the-cyberspace
  */
 (() => {
-  const RLC_VERSION = "0.2.2";
+  const RLC_VERSION = "0.2.3";
   const TAG = "river-level-card";
   const EDITOR_FORECAST_KEYS = ["Forecast", "forecast", "forecasts", "prediction", "predictions", "verwachting", "verwachtingen"];
   const TIME_KEYS = ["Time", "time", "datetime", "date_time", "timestamp", "t", "date", "tijd", "tijdstip", "start"];
@@ -258,19 +258,55 @@
     return s;
   };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const numLocale = (hass, lang) => {
+  const numLocale = (hass, lang, cfg) => {
     const nf = hass && hass.locale && hass.locale.number_format;
     if (nf === "comma_decimal") return "en-US";
     if (nf === "decimal_comma") return "de-DE";
     if (nf === "space_comma") return "fr-FR";
     if (nf === "system") return undefined;
     if (nf === "none") return "en-US";
-    return (hass && hass.locale && hass.locale.language) || lang;
+    return langTag(hass, cfg) || lang;
+  };
+  // Language tag for numbers, days and times: the card option 'language' first, then the Home Assistant user language.
+  // The 12/24-hour clock and the number format keep following the user settings in Home Assistant.
+  const langTag = (hass, cfg) => {
+    const own = cfg && typeof cfg.language === "string" ? cfg.language.trim() : "";
+    if (own) {
+      try { return Intl.getCanonicalLocales(own)[0]; } catch (e) { /* invalid tag: fall back to Home Assistant */ }
+    }
+    return (hass && hass.locale && hass.locale.language) || (hass && hass.language) || undefined;
   };
   const tzOf = (hass) => (hass && hass.locale && hass.locale.time_zone === "local") ? undefined : (hass && hass.config && hass.config.time_zone) || undefined;
   const hour12 = (hass) => {
     const f = hass && hass.locale && hass.locale.time_format;
     return f === "12" ? true : f === "24" ? false : undefined;
+  };
+  // width of 11 px chart text: measured with a canvas in the card font, else estimated
+  let measureCtx = null, measureFont = "";
+  const setMeasureFont = (family) => { measureFont = `11px ${family || "sans-serif"}`; };
+  const textWidth = (s) => {
+    try {
+      if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
+      if (measureCtx && measureFont) { measureCtx.font = measureFont; return measureCtx.measureText(String(s)).width + 4; }
+    } catch (e) { /* no canvas: estimate */ }
+    return String(s).length * 6.2 + 2;
+  };
+  const boxHit = (a, b) => a[0] < b[2] + 2 && a[2] + 2 > b[0] && a[1] < b[3] + 1 && a[3] + 1 > b[1];
+  // true when a chart line (measured or forecast) runs through the box [x1, y1, x2, y2] (2 px margin)
+  const lineHits = (g, box, count) => {
+    const { X, Y } = g;
+    let n = 0;
+    for (const r of g.lines) {
+      for (let i = 1; i < r.length; i++) {
+        const xa = X(r[i - 1][0]), xb = X(r[i][0]), ya = Y(r[i - 1][1]), yb = Y(r[i][1]);
+        if (xb < box[0] || xa > box[2] || xb === xa) continue;
+        const yAt = (x) => ya + (yb - ya) * (Math.min(Math.max(x, xa), xb) - xa) / (xb - xa);
+        const lo = Math.min(yAt(box[0]), yAt(box[2]), xa >= box[0] && xa <= box[2] ? ya : Infinity, xb >= box[0] && xb <= box[2] ? yb : Infinity);
+        const hi = Math.max(yAt(box[0]), yAt(box[2]), xa >= box[0] && xa <= box[2] ? ya : -Infinity, xb >= box[0] && xb <= box[2] ? yb : -Infinity);
+        if (lo <= box[3] + 2 && hi >= box[1] - 2) { if (!count) return true; n++; }
+      }
+    }
+    return count ? n : false;
   };
   const cssColor = (c, i) => {
     if (!c) return DEFAULT_COLORS[Math.min(i, DEFAULT_COLORS.length - 1)];
@@ -590,7 +626,7 @@
     _fmt(v, unit) {
       const c = this._config, u = unit || this._displayUnit();
       const d = c.decimals != null && c.decimals !== "" ? Number(c.decimals) : (u === "m" ? 2 : u === "cm" || u === "mm" ? 0 : 1);
-      return new Intl.NumberFormat(numLocale(this._hass, this._lang), {
+      return new Intl.NumberFormat(numLocale(this._hass, this._lang, this._config), {
         minimumFractionDigits: d, maximumFractionDigits: d,
         useGrouping: !(this._hass.locale && this._hass.locale.number_format === "none"),
       }).format(v);
@@ -603,13 +639,13 @@
       const u = this._displayUnit();
       const sign = cm > 0 ? "+" : cm < 0 ? "−" : "±";
       if (u === "m" || u === "cm") {
-        return `${sign}${new Intl.NumberFormat(numLocale(this._hass, this._lang), { maximumFractionDigits: Math.abs(cm) < 10 ? 1 : 0 }).format(Math.abs(cm))} cm`;
+        return `${sign}${new Intl.NumberFormat(numLocale(this._hass, this._lang, this._config), { maximumFractionDigits: Math.abs(cm) < 10 ? 1 : 0 }).format(Math.abs(cm))} cm`;
       }
       return `${sign}${this._fmt(Math.abs(cm * 0.01 / (unitFactor(u) || 0.01)))}${u ? " " + u : ""}`;
     }
     _fmtTime(t, opts) {
       try {
-        return new Intl.DateTimeFormat(this._hass.locale && this._hass.locale.language || this._lang, { timeZone: tzOf(this._hass), hour12: hour12(this._hass), ...opts }).format(new Date(t));
+        return new Intl.DateTimeFormat(langTag(this._hass, this._config) || this._lang, { timeZone: tzOf(this._hass), hour12: hour12(this._hass), ...opts }).format(new Date(t));
       } catch (e) {
         return new Date(t).toLocaleString();
       }
@@ -681,6 +717,7 @@
       if (all.length < 2 && !c.history_attribute && this._history === null) return msg("", "", t("loading"));
       if (all.length < 2) return msg("", "mdi:information-outline", t("no_data"));
       const W = Math.max(260, (this._width || this.clientWidth || 400) - 32), H = Math.max(100, Number(c.graph_height) || 180);
+      try { setMeasureFont(getComputedStyle(this).fontFamily); } catch (e) { setMeasureFont(""); }
       const L = 46, R = 10, T = 10, B = 24;
       // time axis: from the oldest point (at most hours_to_show back) to the end of the forecast
       const times = all.map((p) => p[0]);
@@ -704,7 +741,7 @@
       const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (step / mag === 2.5 ? 1 : 0));
       let grid = "";
       for (let v = Math.ceil(y0 / step) * step; v <= y1 + 1e-9; v += step) {
-        grid += `<line class="tc-grid" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${esc(new Intl.NumberFormat(numLocale(this._hass, this._lang), { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v))}</text>`;
+        grid += `<line class="tc-grid" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${esc(new Intl.NumberFormat(numLocale(this._hass, this._lang, this._config), { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v))}</text>`;
       }
       // day ticks at local midnight in the Home Assistant time zone
       let days = "";
@@ -717,6 +754,12 @@
         days += `<line class="tc-grid" x1="${X(tt).toFixed(1)}" x2="${X(tt).toFixed(1)}" y1="${T}" y2="${H - B}"/>`;
         if (X(tt) < W - R - 30) days += `<text class="ax" x="${(X(tt) + 4).toFixed(1)}" y="${H - 7}">${esc(this._fmtTime(tt, { weekday: wd }))}</text>`;
       }
+      const m = data.measured.filter((p) => p[0] >= x0);
+      const f = data.forecast.filter((p) => p[0] >= x0);
+      const fJoin = m.length && f.length && f[0][0] > m[m.length - 1][0] ? [m[m.length - 1], ...f] : f;
+      const nowX = now > x0 && now < x1 ? X(now) : null;
+      const g = { L, R, W, H, T, B, Y, X, y0, y1, lines: [m, fJoin], nowX };
+      const thPos = this._thLabelPos(g);
       // phase bands and lines
       let bands = "";
       this._thresholds.forEach((th, i) => {
@@ -724,14 +767,11 @@
         const top = i + 1 < this._thresholds.length ? Math.min(this._thresholds[i + 1].value, y1) : y1;
         const bottom = Math.max(th.value, y0);
         if (top > bottom) bands += `<rect class="band" style="--c:${th.color}" x="${L}" width="${W - L - R}" y="${Y(top).toFixed(1)}" height="${(Y(bottom) - Y(top)).toFixed(1)}"/>`;
-        if (th.value >= y0) bands += `<line class="th" style="--c:${th.color}" x1="${L}" x2="${W - R}" y1="${Y(th.value).toFixed(1)}" y2="${Y(th.value).toFixed(1)}"/><text class="thl" style="--c:${th.color}" x="${W - R - 4}" y="${(Y(th.value) - 4).toFixed(1)}" text-anchor="end">${esc((th.label ? th.label + " · " : "") + this._fmtUnit(th.value))}</text>`;
+        if (th.value >= y0) bands += `<line class="th" style="--c:${th.color}" x1="${L}" x2="${W - R}" y1="${Y(th.value).toFixed(1)}" y2="${Y(th.value).toFixed(1)}"/>${thPos.has(th) ? `<text class="thl" style="--c:${th.color}" x="${thPos.get(th).x.toFixed(1)}" y="${thPos.get(th).y.toFixed(1)}" text-anchor="${thPos.get(th).anchor}">${esc(this._thText(th))}</text>` : ""}`;
       });
-      const m = data.measured.filter((p) => p[0] >= x0);
-      const f = data.forecast.filter((p) => p[0] >= x0);
-      const fJoin = m.length && f.length && f[0][0] > m[m.length - 1][0] ? [m[m.length - 1], ...f] : f;
       let nowLine = "";
       if (now > x0 && now < x1) {
-        const nx = X(now), pos = this._nowLabelPos(nx, t("now"), { L, R, W, H, T, B, Y, X, y0, y1, lines: [m, fJoin] });
+        const nx = X(now), pos = this._nowLabelPos(nx, t("now"), { ...g, thBoxes: [...thPos.values()].map((v) => v.box) });
         nowLine = `<line class="tc-mark" x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="${T}" y2="${H - B}"/><text class="ax" x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anchor}">${esc(t("now"))}</text>`;
       }
       this._geo = { X, Y, x0, x1, L, R, W, H, T, B, points: m.map((p) => [...p, 0]).concat(f.map((p) => [...p, 1])).sort((a, b) => a[0] - b[0]) };
@@ -752,34 +792,69 @@
       </div>`;
     }
 
+    _thText(th) {
+      return (th.label ? th.label + " · " : "") + this._fmtUnit(th.value);
+    }
+
+    // Position of each phase label (Map threshold → {x, y, anchor, box}): the first free spot of
+    // above/below its line, right/left/further inwards, that does not touch the chart lines, the now line,
+    // another phase line or a label placed before. No free spot: right above the line, as before.
+    _thLabelPos(g) {
+      const { L, R, W, H, T, B, Y } = g;
+      const out = new Map(), placed = [];
+      const vis = this._thresholds.filter((th) => th.value >= g.y0 && th.value <= g.y1);
+      const hlines = vis.map((th) => Y(th.value));
+      // highest phase first: it is usually the most important and has the least room above
+      for (const th of [...vis].reverse()) {
+        const y = Y(th.value), w = textWidth(this._thText(th));
+        const xs = [];
+        const right = W - R - 4, left = L + 4 + w;
+        for (let i = 0; i <= 12; i++) xs.push(right - (right - left) * i / 12);
+        const cand = [];
+        for (const xe of xs) for (const up of [true, false]) {
+          const ty = up ? y - 4 : y + 12;
+          cand.push({ x: xe, y: ty, anchor: "end", box: [xe - w, ty - 9, xe, ty + 2] });
+        }
+        const ok = (c) => {
+          const b = c.box;
+          if (b[1] < T || b[3] > H - B || b[0] < L) return false;
+          if (placed.some((p) => boxHit(b, p))) return false;
+          if (hlines.some((ly) => Math.abs(ly - y) > 0.5 && ly >= b[1] - 1 && ly <= b[3] + 1)) return false;
+          if (g.nowX != null && g.nowX >= b[0] - 3 && g.nowX <= b[2] + 3) return false;
+          return !lineHits(g, b);
+        };
+        // pass 1: everything free; pass 2: allow the now line (the now label moves out of the way)
+        let pick = cand.find(ok);
+        if (!pick && g.nowX != null) { const nx = g.nowX; g.nowX = null; pick = cand.find(ok); g.nowX = nx; }
+        // still nothing: the spot inside the chart that crosses the fewest line segments and no other label
+        if (!pick) {
+          let best = Infinity;
+          for (const c of cand) {
+            const b = c.box;
+            if (b[1] < T || b[3] > H - B || b[0] < L || placed.some((p) => boxHit(b, p))) continue;
+            const n = lineHits(g, b, true);
+            if (n < best) { best = n; pick = c; }
+          }
+        }
+        pick = pick || cand[0];
+        placed.push(pick.box);
+        out.set(th, pick);
+      }
+      return out;
+    }
+
     // Position of the "now" label next to the now line: the first spot (from the top down, right of the line first,
     // then left of it) that does not touch a phase line, a phase label or the chart line.
     _nowLabelPos(nx, text, g) {
-      const { L, R, W, H, T, B, Y, X } = g;
-      const tw = (s) => String(s).length * 6.2 + 2; // estimated width of 11 px text
-      const wNow = tw(text);
-      const boxes = [], hlines = [];
+      const { L, R, W, H, T, B, Y } = g;
+      const wNow = textWidth(text);
+      const boxes = g.thBoxes || [], hlines = [];
       for (const th of this._thresholds) {
         if (th.value < g.y0 || th.value > g.y1) continue;
-        const y = Y(th.value);
-        hlines.push(y);
-        const w = tw((th.label ? th.label + " · " : "") + this._fmtUnit(th.value));
-        boxes.push([W - R - 4 - w, y - 13, W - R - 4, y - 1]);
+        hlines.push(Y(th.value));
       }
-      const hit = (a, b) => a[0] < b[2] + 2 && a[2] + 2 > b[0] && a[1] < b[3] + 1 && a[3] + 1 > b[1];
-      const touchesLine = (box) => {
-        for (const r of g.lines) {
-          for (let i = 1; i < r.length; i++) {
-            let xa = X(r[i - 1][0]), xb = X(r[i][0]), ya = Y(r[i - 1][1]), yb = Y(r[i][1]);
-            if (xb < box[0] || xa > box[2] || xb === xa) continue;
-            const yAt = (x) => ya + (yb - ya) * (Math.min(Math.max(x, xa), xb) - xa) / (xb - xa);
-            const lo = Math.min(yAt(box[0]), yAt(box[2]), xa >= box[0] && xa <= box[2] ? ya : Infinity, xb >= box[0] && xb <= box[2] ? yb : Infinity);
-            const hi = Math.max(yAt(box[0]), yAt(box[2]), xa >= box[0] && xa <= box[2] ? ya : -Infinity, xb >= box[0] && xb <= box[2] ? yb : -Infinity);
-            if (lo <= box[3] + 2 && hi >= box[1] - 2) return true;
-          }
-        }
-        return false;
-      };
+      const hit = boxHit;
+      const touchesLine = (box) => lineHits(g, box);
       const sides = [];
       if (nx + 4 + wNow <= W - R) sides.push({ x: nx + 4, anchor: "start", box: (y) => [nx + 4, y - 9, nx + 4 + wNow, y + 2] });
       if (nx - 4 - wNow >= L) sides.push({ x: nx - 4, anchor: "end", box: (y) => [nx - 4 - wNow, y - 9, nx - 4, y + 2] });

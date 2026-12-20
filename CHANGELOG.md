@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.3 (unreleased)
+
+- Chart: phase labels look for a free spot. Each label stays next to its own phase line, above or below it, and moves
+  inwards from the right edge until it is clear of the measured and forecast lines, the now line, the other phase
+  lines and the other phase labels. The "now" label then avoids the labels where they actually are. Label widths
+  are measured in the card font instead of estimated.
+- With the `language` option set, day names, dates and times in the card (header, forecast peak, chart axis,
+  legend) now use that language too, for example `zondag 11:20` instead of `Sunday 11:20 AM`. The 12/24-hour clock,
+  the number format and the time zone still follow the Home Assistant profile of the user.
+- Compatible with Home Assistant 2027.1: the editor, card picker and config errors read the UI language from
+  `<html lang>` instead of looking up the `hass` object in the page.
+
 ## 0.2.2 (2026-12-19)
 
 - Chart: the "now" label no longer overlaps a phase label or crosses a phase line. The card places it next to the
