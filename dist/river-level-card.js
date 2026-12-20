@@ -349,8 +349,8 @@
     }
 
     static getConfigForm() {
-      const home = document.querySelector("home-assistant");
-      const lang = langOf(home && home.hass);
+      // HA 2027.1: no hass lookup through the DOM; HA sets <html lang> to the user language
+      const lang = langOf({ language: document.documentElement.lang || navigator.language });
       const t = (k) => tr(lang, k);
       return {
         schema: [
@@ -414,8 +414,7 @@
     }
 
     setConfig(config) {
-      const home = document.querySelector("home-assistant");
-      const err = (k) => new Error(tr(langOf(this._hass || (home && home.hass), config && typeof config === "object" ? config : null), k));
+      const err = (k) => new Error(tr(langOf(this._hass || { language: document.documentElement.lang || navigator.language }, config && typeof config === "object" ? config : null), k));
       if (!config || typeof config !== "object") throw err("err_config");
       if (config.entity !== undefined && config.entity !== "" && typeof config.entity !== "string") throw err("err_entity");
       if (config.thresholds !== undefined && config.thresholds !== null && !Array.isArray(config.thresholds)) throw err("err_thresholds");
@@ -900,8 +899,7 @@
   if (!customElements.get(TAG)) customElements.define(TAG, RiverLevelCard);
   window.customCards = window.customCards || [];
   if (!window.customCards.some((c) => c.type === TAG)) {
-    const home = document.querySelector("home-assistant");
-    const pickerLang = langOf(home && home.hass);
+    const pickerLang = langOf({ language: document.documentElement.lang || navigator.language });
     window.customCards.push({
       type: TAG,
       name: tr(pickerLang, "card_name"),
