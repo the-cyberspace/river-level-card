@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.3 (unreleased)
+## 0.2.3 (2026-12-22)
 
 - Chart: phase labels look for a free spot. Each label stays next to its own phase line, above or below it, and moves
   inwards from the right edge until it is clear of the measured and forecast lines, the now line, the other phase

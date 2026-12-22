@@ -210,8 +210,8 @@ leest alleen Home Assistant-states en de Home Assistant-geschiedenis.
 - **Installeren:** via de Marketplace (zolang de kaart nog niet in de catalogus staat: voeg deze repository toe als
   aangepaste repository van het type **Dashboard**) of handmatig, zie [Installation](#installation).
 - **Talen:** de kaart en de visuele editor zijn er in het Nederlands, Engels, Frans en Duits en volgen de taal van Home
-  Assistant; met `language` kies je zelf een taal (ook
-  voor dagnamen en datums).
+  Assistant; met `language` kies je zelf een taal (ook voor
+  dagnamen en datums).
 - **Vertaling bijdragen of verbeteren:** alle teksten staan in het `I18N`-object bovenin
   `src/river-level-card.js`. Controleer je wijziging met `python3 scripts/check_i18n.py` en open een pull request,
   zie [Contributing a translation](#contributing-a-translation).
