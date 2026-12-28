@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4 (2026-12-28)
+
+- Security: the colour of a phase is checked completely before it is used. Before, a value that started like a colour
+  (`#`, `rgb`, `hsl` or `var(`) was put into the card as it was, so markup in the card configuration could run script
+  in the dashboard. An invalid colour now falls back to the default colour. Valid colours work as before.
+
 ## 0.2.3 (2026-12-22)
 
 - Chart: phase labels look for a free spot. Each label stays next to its own phase line, above or below it, and moves

@@ -10,7 +10,7 @@
  * MIT License, (c) 2026 the-cyberspace
  */
 (() => {
-  const RLC_VERSION = "0.2.3";
+  const RLC_VERSION = "0.2.4";
   const TAG = "river-level-card";
   const EDITOR_FORECAST_KEYS = ["Forecast", "forecast", "forecasts", "prediction", "predictions", "verwachting", "verwachtingen"];
   const TIME_KEYS = ["Time", "time", "datetime", "date_time", "timestamp", "t", "date", "tijd", "tijdstip", "start"];
@@ -312,7 +312,8 @@
     if (!c) return DEFAULT_COLORS[Math.min(i, DEFAULT_COLORS.length - 1)];
     if (Array.isArray(c) && c.length === 3) return `rgb(${c.map(Number).join(",")})`;
     const s = String(c).trim();
-    if (/^(#|rgb|hsl|var\()/i.test(s)) return s;
+    // whole value must be a colour: it ends up in a style attribute
+    if (/^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([^<>"'&;{}]*\)|var\(--[^<>"'&;{}]*\))$/i.test(s)) return s;
     if (/^[a-z-]+$/i.test(s)) return `var(--${s}-color, ${s})`;
     return DEFAULT_COLORS[0];
   };
