@@ -5,8 +5,7 @@
   <img src="docs/images/icon-light.png" alt="River level card icon: a gauge staff with two waves" width="96">
 </picture>
 
-<!-- Marketplace badge: change it to [![Marketplace: available](https://img.shields.io/badge/Marketplace-available-41BDF5)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=the-cyberspace&repository=river-level-card&category=plugin) once hacs/default pull request 16838 is merged. -->
-[![Marketplace: pending approval](https://img.shields.io/badge/Marketplace-pending%20approval-orange)](https://github.com/hacs/default/pull/16838)
+[![Marketplace: available](https://img.shields.io/badge/Marketplace-available-41BDF5)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=the-cyberspace&repository=river-level-card&category=plugin)
 [![Latest release](https://img.shields.io/github/v/release/the-cyberspace/river-level-card?label=release)](https://github.com/the-cyberspace/river-level-card/releases/latest)
 [![Minimum Home Assistant version (from hacs.json)](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fthe-cyberspace%2Friver-level-card%2Fmain%2Fhacs.json&query=%24.homeassistant&label=Home%20Assistant&prefix=%E2%89%A5%20&color=41BDF5&logo=homeassistant&logoColor=white)](https://github.com/the-cyberspace/river-level-card/blob/main/hacs.json)
 [![Validate workflow status](https://img.shields.io/github/actions/workflow/status/the-cyberspace/river-level-card/validate.yml?branch=main&label=validate)](https://github.com/the-cyberspace/river-level-card/actions/workflows/validate.yml)
@@ -47,8 +46,9 @@ water level sensor as a chart with:
 
 ### Home Assistant Marketplace
 
-1. Open the Marketplace, search for **River level card** and install it. Until the card is listed, add
-   `https://github.com/the-cyberspace/river-level-card` as a custom repository of type **Dashboard**.
+1. Open **Settings → Marketplace**, search for **River level card** and install it.
+   The first time you open the Marketplace, it asks you to confirm that you understand the risks of community content.
+   The Marketplace adds the dashboard resource for you.
 2. Reload the browser.
 
 ### Manual
@@ -207,8 +207,7 @@ Een dashboardkaart voor waterstanden met fasen (eigen drempels), de verwachting 
 bovenop je bestaande waterstandsensoren (bijvoorbeeld Rijkswaterstaat Waterinfo). De kaart haalt zelf niets op: hij
 leest alleen Home Assistant-states en de Home Assistant-geschiedenis.
 
-- **Installeren:** via de Marketplace (zolang de kaart nog niet in de catalogus staat: voeg deze repository toe als
-  aangepaste repository van het type **Dashboard**) of handmatig, zie [Installation](#installation).
+- **Installeren:** via de Marketplace (zoek op River level card) of handmatig, zie [Installation](#installation).
 - **Talen:** de kaart en de visuele editor zijn er in het Nederlands, Engels, Frans en Duits en volgen de taal van Home
   Assistant; met `language` kies je zelf een taal (ook voor
   dagnamen en datums).
